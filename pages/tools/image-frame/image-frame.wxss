@@ -1,0 +1,60 @@
+/**image-frame.wxss —— 图片边框圆角（单工具业务样式） */
+@import "../../../assets/tool-common.wxss";
+
+/* ============================ 实时预览 ============================ */
+.frame-preview {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.frame-preview__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ============================ 预设 ============================ */
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 6rpx;
+}
+
+.preset {
+  margin: 0 12rpx 12rpx 0;
+  padding: 10rpx 22rpx;
+  border: 1rpx solid var(--c-rule-strong);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-note);
+  color: var(--c-etch);
+}
+
+.preset.is-on {
+  border-color: var(--c-signal);
+  background: var(--c-signal-wash);
+  color: var(--c-signal-ink);
+  font-weight: 600;
+}
+
+/* ============================ 背景色 ============================ */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 16rpx;
+}
+
+.swatch {
+  width: 64rpx;
+  height: 64rpx;
+  margin: 0 16rpx 12rpx 0;
+  border-radius: 50%;
+  border: 2rpx solid var(--c-rule);
+  box-sizing: border-box;
+}
+
+.swatch.is-on {
+  border: 4rpx solid var(--c-signal);
+  box-shadow: 0 0 0 4rpx var(--c-signal-wash);
+}

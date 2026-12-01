@@ -1,0 +1,255 @@
+/**grid-cut.wxss —— 九宫格切图**/
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+}
+
+.page-body {
+  padding: 16rpx 24rpx 48rpx;
+}
+
+/* ============================ 选图区 ============================ */
+.picker__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 90rpx 0;
+}
+
+.picker__title {
+  margin-top: 22rpx;
+  font-size: var(--fs-body);
+  color: var(--c-ink);
+}
+
+.picker__sub {
+  margin-top: 10rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+  letter-spacing: 1rpx;
+}
+
+/* ============================ 表单字段 ============================ */
+.field {
+  padding: 24rpx 0;
+  border-top: 1rpx solid var(--c-rule);
+}
+
+.field:first-of-type {
+  border-top: none;
+}
+
+.field__k {
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+}
+
+.field__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.field__v {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+}
+
+.field__tip {
+  display: block;
+  margin-top: 10rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+  line-height: 1.5;
+}
+
+.slider {
+  margin: 12rpx 0 0;
+}
+
+/* ============================ 宫格选择（带小格示意） ============================ */
+.grids {
+  display: flex;
+  margin-top: 20rpx;
+}
+
+.grids__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-right: 18rpx;
+  padding: 22rpx 0 16rpx;
+  background: var(--c-panel-sub);
+  border: 2rpx solid transparent;
+  border-radius: var(--radius-s);
+}
+
+.grids__item:last-child {
+  margin-right: 0;
+}
+
+.grids__item.is-on {
+  background: var(--c-signal-wash);
+  border-color: var(--c-signal);
+}
+
+.minigrid {
+  display: flex;
+  flex-wrap: wrap;
+  width: 72rpx;
+  height: 72rpx;
+}
+
+.minigrid__cell {
+  box-sizing: border-box;
+  border: 1rpx solid var(--c-rule-strong);
+}
+
+.minigrid--3x3 .minigrid__cell,
+.minigrid--3x2 .minigrid__cell {
+  width: 33.33%;
+  height: 33.33%;
+}
+
+.minigrid--2x2 .minigrid__cell {
+  width: 50%;
+  height: 50%;
+}
+
+.grids__item.is-on .minigrid__cell {
+  border-color: var(--c-signal);
+}
+
+.grids__label {
+  margin-top: 14rpx;
+  font-size: var(--fs-sub);
+  color: var(--c-ink);
+}
+
+.grids__desc {
+  margin-top: 2rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+/* ============================ 输出格式 ============================ */
+.fmts {
+  display: flex;
+  margin-top: 18rpx;
+}
+
+.fmt {
+  flex: 1;
+  margin-right: 18rpx;
+  text-align: center;
+}
+
+.fmt:last-child {
+  margin-right: 0;
+}
+
+.fmt__label {
+  display: block;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: var(--c-etch);
+}
+
+.fmt__desc {
+  display: block;
+  min-height: 40rpx;
+  margin-top: 6rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+.fmt__bar {
+  margin-top: 12rpx;
+  height: 4rpx;
+  background: transparent;
+}
+
+.fmt.is-on .fmt__label {
+  color: var(--c-ink);
+}
+
+.fmt.is-on .fmt__bar {
+  background: var(--c-signal);
+}
+
+/* ============================ 进度 ============================ */
+.progress {
+  height: 8rpx;
+  margin-bottom: 26rpx;
+  background: var(--c-panel-sub);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.progress__bar {
+  height: 100%;
+  background: var(--c-signal);
+  border-radius: var(--radius-pill);
+}
+
+/* ============================ 结果：拼回原图 ============================ */
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 8rpx 0 4rpx;
+}
+
+.tiles__cell {
+  position: relative;
+  box-sizing: border-box;
+  border: 1rpx solid var(--c-panel);
+}
+
+/* 3 列 / 2 列 */
+.tiles--3 .tiles__cell {
+  width: 33.33%;
+  height: 220rpx;
+}
+
+.tiles--2 .tiles__cell {
+  width: 50%;
+  height: 330rpx;
+}
+
+.tiles__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--c-panel-sub);
+}
+
+.tiles__no {
+  position: absolute;
+  left: 8rpx;
+  top: 8rpx;
+  min-width: 30rpx;
+  padding: 0 8rpx;
+  font-size: var(--fs-note);
+  line-height: 30rpx;
+  text-align: center;
+  color: var(--c-panel);
+  background: var(--c-scrim);
+  border-radius: var(--radius-pill);
+}
+
+/* ============================ 离屏画布 ============================ */
+.offscreen-canvas {
+  position: fixed;
+  left: -2000rpx;
+  top: -2000rpx;
+  width: 300rpx;
+  height: 300rpx;
+}

@@ -1,0 +1,21 @@
+<!-- 计算器页面：输入与结果都由公共组件 calc-form 渲染 -->
+<navigation-bar title="{{pageTitle}}" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <calc-form
+      intro="{{intro}}"
+      fields="{{fields}}"
+      values="{{values}}"
+      result="{{result}}"
+      tips="{{tips}}"
+      copied="{{copied}}"
+      bind:fieldchange="onFieldChange"
+      bind:rowchange="onRowChange"
+      bind:rowadd="onRowAdd"
+      bind:rowremove="onRowRemove"
+      bind:copy="onCopyResult"
+      bind:reset="onReset"
+    ></calc-form>
+  </view>
+</scroll-view>

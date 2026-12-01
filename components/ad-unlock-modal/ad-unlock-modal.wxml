@@ -1,0 +1,35 @@
+<!-- 广告解锁弹窗（公共组件）：奖励次数用取景框读数呈现，无 emoji、无渐变 -->
+<view wx:if="{{visible}}" class="umodal" catchtouchmove="noop">
+  <view class="umodal__mask" bindtap="onMaskTap"></view>
+
+  <view class="umodal__panel" catchtap="noop">
+    <view class="umodal__title">{{title}}</view>
+    <view class="umodal__body">{{content}}</view>
+
+    <!-- notice 模式（广告尚未接入）不展示「+N 次」，避免承诺做不到的事 -->
+    <view wx:if="{{mode === 'reward'}}" class="frame umodal__frame">
+      <view class="frame__corner frame__corner--tl"></view>
+      <view class="frame__corner frame__corner--tr"></view>
+      <view class="frame__corner frame__corner--bl"></view>
+      <view class="frame__corner frame__corner--br"></view>
+      <view class="umodal__reward">
+        <text class="readout umodal__reward-num">+{{rewardPerAd}}</text>
+        <text class="unit">次</text>
+      </view>
+    </view>
+
+    <button
+      class="btn-primary umodal__confirm"
+      hover-class="umodal__confirm--hover"
+      disabled="{{loading}}"
+      bindtap="onConfirm"
+    >
+      <view wx:if="{{mode === 'reward'}}" class="icon icon-play icon--sm icon--white btn-icon"></view>
+      <text>{{loading ? '广告播放中…' : confirmText}}</text>
+    </button>
+
+    <view wx:if="{{cancelText}}" class="umodal__cancel" bindtap="onCancel">{{cancelText}}</view>
+
+    <view wx:if="{{tips}}" class="umodal__tips">{{tips}}</view>
+  </view>
+</view>

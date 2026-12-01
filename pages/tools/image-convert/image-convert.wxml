@@ -1,0 +1,249 @@
+<!-- 图片格式转换（独立工具页面）—— 影像仪表设计语言 -->
+<navigation-bar title="图片格式转换" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <!-- 次数读数（公共组件）：不限次数模式下组件自身不渲染，无需改动 -->
+    <quota-bar
+      remaining="{{quotaState.remaining}}"
+      free="{{quotaState.free}}"
+      bonus="{{quotaState.bonus}}"
+      loading="{{quotaState.loading}}"
+      available="{{quotaState.available}}"
+    />
+
+    <!-- 1. 选择图片 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">1</text>
+        <text class="panel-head__title">选择图片</text>
+        <text class="panel-head__meta">{{source ? '已选择' : '未选择'}}</text>
+      </view>
+
+      <view wx:if="{{!source}}" class="frame frame--image picker" bindtap="onChooseImage" hover-class="picker--hover">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <view class="picker__inner">
+          <view class="icon icon-camera icon--xl icon--image"></view>
+          <view class="picker__text">选择一张图片</view>
+          <view class="picker__hint readout">JPG / PNG / BMP / ICO</view>
+        </view>
+      </view>
+
+      <block wx:else>
+        <view class="frame frame--image">
+          <view class="frame__corner frame__corner--tl"></view>
+          <view class="frame__corner frame__corner--tr"></view>
+          <view class="frame__corner frame__corner--bl"></view>
+          <view class="frame__corner frame__corner--br"></view>
+          <image
+            class="frame__media media--fit"
+            src="{{source.path}}"
+            mode="aspectFit"
+            bindtap="onPreviewSource"
+          />
+        </view>
+
+        <view class="specs">
+          <view class="spec">
+            <text class="spec__k">文件</text>
+            <text class="spec__v ellipsis">{{source.name}}</text>
+          </view>
+          <view class="spec">
+            <text class="spec__k">尺寸</text>
+            <text class="spec__v readout">{{source.width}} × {{source.height}}</text>
+          </view>
+          <view class="spec">
+            <text class="spec__k">体积</text>
+            <text class="spec__v readout">{{source.sizeText}}</text>
+          </view>
+        </view>
+
+        <view class="text-action" bindtap="onChooseImage">重新选择</view>
+      </block>
+    </view>
+
+    <!-- 2. 目标格式 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">2</text>
+        <text class="panel-head__title">目标格式</text>
+        <text class="panel-head__meta">{{targetFormatLabel}}</text>
+      </view>
+
+      <view class="fmts">
+        <view
+          wx:for="{{formats}}"
+          wx:key="key"
+          class="fmt {{targetFormat === item.key ? 'is-on' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onSelectFormat"
+        >
+          <text class="fmt__label readout">{{item.label}}</text>
+          <text class="fmt__desc">{{item.desc}}</text>
+          <view class="fmt__bar"></view>
+        </view>
+      </view>
+
+      <view wx:if="{{qualityVisible}}" class="opt">
+        <view class="opt__head">
+          <text class="opt__k">画质</text>
+          <text class="opt__v readout">{{qualityPercent}}%</text>
+        </view>
+        <slider
+          class="opt__slider"
+          min="{{minQualityPercent}}"
+          max="100"
+          step="1"
+          value="{{qualityPercent}}"
+          activeColor="#F2B01E"
+          backgroundColor="#D3D8E0"
+          block-color="#14171C"
+          block-size="18"
+          bindchanging="onQualityChanging"
+          bindchange="onQualityChange"
+        />
+        <view class="note">越低体积越小，60% ~ 95% 通常看不出差别</view>
+      </view>
+
+      <view class="opt opt--switch">
+        <view class="flex-1">
+          <view class="opt__k">保持原始尺寸</view>
+          <view class="note">关闭后，长边超过 {{maxSideLength}}px 的图片会等比缩小</view>
+        </view>
+        <switch
+          checked="{{keepOriginalSize}}"
+          color="#F2B01E"
+          bindchange="onKeepSizeChange"
+        />
+      </view>
+    </view>
+
+    <!-- 3. 转换 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">3</text>
+        <text class="panel-head__title">转换</text>
+        <text class="panel-head__meta">{{converting ? stageText : '就绪'}}</text>
+      </view>
+
+      <view wx:if="{{converting}}" class="ruler progress">
+        <view class="ruler__fill" style="width: {{percent}}%"></view>
+      </view>
+
+      <button
+        class="btn-primary btn-block"
+        disabled="{{!source || converting}}"
+        bindtap="onConvert"
+      >
+        {{converting ? '转换中 ' + percent + '%' : '开始转换'}}
+      </button>
+
+    </view>
+
+    <!-- 转换结果 -->
+    <view wx:if="{{result}}" class="panel">
+      <view class="panel-head">
+        <view class="icon icon-check icon--sm icon--image panel-head__icon"></view>
+        <text class="panel-head__title">转换结果</text>
+        <text class="panel-head__meta readout">{{result.formatLabel}} / {{result.qualityText}}</text>
+      </view>
+
+      <!-- BMP / ICO 在部分机型的 <image> 里渲染不出来，出错就退回文件信息卡 -->
+      <view wx:if="{{!result.previewBroken}}" class="frame frame--image">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <image
+          class="frame__media media--flow"
+          src="{{result.path}}"
+          mode="widthFix"
+          binderror="onResultImageError"
+          bindtap="onPreviewResult"
+        />
+      </view>
+      <view wx:else class="filecard">
+        <view class="tile tile--{{result.format === 'ico' ? 'indigo' : 'teal'}}">
+          <view class="icon icon-{{result.format === 'ico' ? 'doc' : 'format'}} icon--lg"></view>
+        </view>
+        <view class="filecard__body">
+          <view class="filecard__name ellipsis">{{result.shareFileName}}</view>
+          <view class="filecard__meta readout">{{result.formatLabel}} · {{result.sizeText}} · {{result.dimensionText}}</view>
+        </view>
+      </view>
+
+      <view class="readout-bar">
+        <view class="readout-bar__pair">
+          <view class="readout-bar__side">
+            <view class="readout-bar__label">转换前</view>
+            <view class="readout-bar__value readout">{{result.sizeTextOld}}</view>
+          </view>
+          <view class="readout-bar__side readout-bar__side--right">
+            <view class="readout-bar__label">转换后</view>
+            <view class="readout-bar__value readout-bar__value--signal readout">{{result.sizeText}}</view>
+          </view>
+        </view>
+        <view class="ruler">
+          <view class="ruler__fill" style="width: {{result.rulerPercent}}%"></view>
+        </view>
+        <view
+          class="readout-bar__delta {{result.ratioType === 'down' ? 'readout-bar__delta--good' : (result.ratioType === 'up' ? 'readout-bar__delta--warn' : '')}}"
+        >
+          {{result.ratioText || '体积基本持平'}}
+        </view>
+      </view>
+
+      <view class="specs">
+        <view class="spec">
+          <text class="spec__k">输出尺寸</text>
+          <text class="spec__v readout">{{result.dimensionText}}</text>
+        </view>
+        <view class="spec">
+          <text class="spec__k">原始尺寸</text>
+          <text class="spec__v readout">{{result.dimensionTextOld}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{result.scaled}}" class="note">已按平台限制等比缩小输出尺寸</view>
+      <view wx:if="{{result.fromBackend}}" class="note">本次转换由云端服务完成</view>
+
+      <view class="actions">
+        <button class="btn-quiet flex-1" bindtap="onPreviewResult">预览</button>
+        <button class="btn-primary flex-1" bindtap="onSaveToAlbum">
+          {{result.savable ? (result.saved ? '已存相册' : '保存到相册') : '发送到聊天'}}
+        </button>
+      </view>
+
+      <view class="text-action" bindtap="onReset">继续转换其他图片</view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="panel panel--sub">
+      <view class="tip-list">
+        <view class="tip-item">转换在你手机本地完成；仅选图时会做一次内容安全检测，检测用图即时删除。</view>
+
+        <view class="tip-item">四种目标格式都在你手机本机产出，不需要服务器：JPG 与 PNG 由系统画布导出，BMP 与 ICO 由本工具纯 JS 打包。</view>
+      <view class="tip-item">BMP 与 ICO 存不进相册（系统相册不认这两种格式），生成后点「发送到聊天」转发给自己或另存。</view>
+      <view class="tip-item">暂不支持导出 WEBP：微信画布只能导出 JPG / PNG，本机也没有 WEBP 编码器。需要 WEBP 可先用本工具转 PNG，再用其它工具处理。</view>
+      </view>
+    </view>
+  </view>
+</scroll-view>
+
+<!-- 广告解锁弹窗（公共组件） -->
+<ad-unlock-modal
+  id="adUnlockModal"
+  visible="{{adModal.visible}}"
+  loading="{{adModal.loading}}"
+  title="{{adModal.title}}"
+  content="{{adModal.content}}"
+  reward-per-ad="{{adModal.rewardPerAd}}"
+  bind:confirm="onAdUnlockConfirm"
+  bind:cancel="onAdUnlockCancel"
+/>
+
+<!-- 转换用画布（离屏放置，不参与页面布局） -->
+<canvas type="2d" id="convertCanvas" class="offscreen-canvas"></canvas>

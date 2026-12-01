@@ -1,0 +1,148 @@
+/**mine.wxss —— 我的（影像仪表设计语言）**/
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+}
+
+.page-body {
+  padding: 16rpx 24rpx 40rpx;
+}
+
+/* ============================ 次数读数窗 ============================ */
+.quota-window {
+  padding: 34rpx 0 30rpx;
+  text-align: center;
+}
+
+.quota-window__value {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  font-size: var(--fs-readout);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.quota-window__value .readout {
+  font-size: var(--fs-readout);
+}
+
+.quota-window__cells {
+  display: flex;
+  justify-content: center;
+  margin-top: 30rpx;
+}
+
+.quota-window__cell {
+  padding: 0 30rpx;
+  text-align: center;
+}
+
+.quota-window__cell + .quota-window__cell {
+  border-left: 1rpx solid var(--c-rule);
+}
+
+.quota-window__cell-k {
+  display: block;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+.quota-window__cell-v {
+  display: block;
+  margin-top: 6rpx;
+  font-size: var(--fs-sub);
+  font-weight: 600;
+}
+
+.watch-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 34rpx;
+}
+
+/* ============================ 列表行（刻线分隔） ============================ */
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 92rpx;
+  font-size: var(--fs-sub);
+  color: var(--c-ink);
+  border-bottom: 1rpx solid var(--c-rule);
+}
+
+.cell:last-child {
+  border-bottom: none;
+}
+
+/* 行本身是原生 button 时，抹掉默认外观，只保留行样式 */
+button.cell {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1rpx solid var(--c-rule);
+  border-radius: 0;
+  text-align: left;
+  line-height: 1.4;
+}
+
+button.cell:last-child {
+  border-bottom: none;
+}
+
+button.cell::after {
+  border: none;
+}
+
+.cell--hover {
+  opacity: 0.6;
+}
+
+.cell__l {
+  display: flex;
+  align-items: center;
+}
+
+.cell__l .icon {
+  margin-right: 16rpx;
+}
+
+.cell__k {
+  font-size: var(--fs-sub);
+}
+
+.cell__r {
+  display: flex;
+  align-items: center;
+}
+
+.cell__v {
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+}
+
+.cell__chev {
+  font-size: 32rpx;
+  line-height: 1;
+  color: var(--c-rule-strong);
+  margin-left: 10rpx;
+}
+
+/* ============================ 页脚 ============================ */
+.colophon {
+  text-align: center;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+  line-height: 1.6;
+  padding: 4rpx 0 20rpx;
+}

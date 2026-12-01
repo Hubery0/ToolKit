@@ -1,0 +1,261 @@
+<!-- 图片尺寸调整（纯本机 Canvas，零服务器） -->
+<navigation-bar title="图片尺寸调整" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <quota-bar
+      remaining="{{quotaState.remaining}}"
+      available="{{quotaState.available}}"
+      loading="{{quotaState.loading}}"
+    ></quota-bar>
+
+    <!-- 1 选择图片 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">1</text>
+        <text class="panel-head__title">选择图片</text>
+        <text class="panel-head__meta readout">{{source ? '已选择' : '未选择'}}</text>
+      </view>
+
+      <view wx:if="{{!source}}" class="frame frame--image picker" bindtap="onChoose">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <view class="picker__inner">
+          <view class="icon icon-camera icon--lg icon--image"></view>
+          <text class="picker__title">选择一张图片</text>
+          <text class="picker__sub readout">JPG / PNG / WEBP</text>
+        </view>
+      </view>
+
+      <block wx:else>
+        <view class="frame frame--image">
+          <view class="frame__corner frame__corner--tl"></view>
+          <view class="frame__corner frame__corner--tr"></view>
+          <view class="frame__corner frame__corner--bl"></view>
+          <view class="frame__corner frame__corner--br"></view>
+          <image class="frame__media media--flow" src="{{source.path}}" mode="widthFix" bindtap="onPreviewSource" />
+        </view>
+        <view class="specs">
+          <view class="spec">
+            <text class="spec__k">原始尺寸</text>
+            <text class="spec__v readout">{{source.width}} × {{source.height}}</text>
+          </view>
+          <view class="spec">
+            <text class="spec__k">体积</text>
+            <text class="spec__v readout">{{source.sizeText}}</text>
+          </view>
+        </view>
+        <view class="text-action" bindtap="onChoose">重新选择</view>
+      </block>
+    </view>
+
+    <!-- 2 目标尺寸 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">2</text>
+        <text class="panel-head__title">目标尺寸</text>
+        <text class="panel-head__meta">{{targetLabel}}</text>
+      </view>
+
+      <!-- 预设：每项同时给毫米与像素 -->
+      <view class="presets">
+        <view
+          wx:for="{{presets}}"
+          wx:key="key"
+          class="preset {{presetKey === item.key ? 'is-on' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onPresetTap"
+        >
+          <text class="preset__label">{{item.label}}</text>
+          <text class="preset__mm readout">{{item.mm ? item.mm[0] + '×' + item.mm[1] + 'mm' : item.desc}}</text>
+          <text wx:if="{{item.mm}}" class="preset__px readout">{{item.px[0]}}×{{item.px[1]}}</text>
+          <text wx:else class="preset__px readout">{{item.px[0]}}×{{item.px[1]}}</text>
+        </view>
+      </view>
+
+      <!-- 实时读数：用户不用自己换算 -->
+      <view class="readout-strip">
+        <view class="readout-strip__item">
+          <text class="readout-strip__k">输出像素</text>
+          <text class="readout-strip__v readout">{{targetPxText}}</text>
+        </view>
+        <view class="readout-strip__item">
+          <text class="readout-strip__k">印刷尺寸</text>
+          <text class="readout-strip__v readout">{{targetMmText}}</text>
+        </view>
+      </view>
+
+      <!-- 自定义尺寸输入 -->
+      <view wx:if="{{isCustom}}" class="field">
+        <view class="field__row">
+          <text class="field__k">自定义尺寸</text>
+          <view class="units">
+            <view
+              wx:for="{{units}}"
+              wx:key="key"
+              class="unit {{unit === item.key ? 'is-on' : ''}}"
+              data-key="{{item.key}}"
+              bindtap="onUnitTap"
+            >{{item.label}}</view>
+          </view>
+        </view>
+        <view class="num-row">
+          <input class="num-input readout" type="number" value="{{customWidth}}" bindinput="onWidthInput" />
+          <text class="num-x">×</text>
+          <input class="num-input readout" type="number" value="{{customHeight}}" bindinput="onHeightInput" />
+          <text class="num-unit">{{unit === 'mm' ? 'mm' : 'px'}}</text>
+        </view>
+        <text class="field__tip">范围 {{customMin}} ~ {{customMax}}（{{unit === 'mm' ? '毫米' : '像素'}}）</text>
+      </view>
+
+      <!-- 缩放方式 -->
+      <view class="field">
+        <text class="field__k">缩放方式</text>
+        <view class="fmts">
+          <view
+            wx:for="{{modes}}"
+            wx:key="key"
+            class="fmt {{mode === item.key ? 'is-on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onModeTap"
+          >
+            <text class="fmt__label">{{item.label}}</text>
+            <text class="fmt__desc">{{item.desc}}</text>
+            <view class="fmt__bar"></view>
+          </view>
+        </view>
+        <text class="field__tip">证件照、头像、方图建议用「裁剪铺满」：不留白边也不会变形</text>
+      </view>
+
+      <!-- 输出格式 -->
+      <view class="field">
+        <text class="field__k">输出格式</text>
+        <view class="fmts">
+          <view
+            wx:for="{{outputs}}"
+            wx:key="key"
+            class="fmt {{outputFormat === item.key ? 'is-on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onOutputTap"
+          >
+            <text class="fmt__label readout">{{item.label}}</text>
+            <text class="fmt__desc">{{item.desc}}</text>
+            <view class="fmt__bar"></view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{qualityVisible}}" class="field">
+        <view class="field__row">
+          <text class="field__k">画质</text>
+          <text class="field__v readout">{{quality}}%</text>
+        </view>
+        <slider
+          class="slider"
+          min="{{qualityMin}}"
+          max="100"
+          step="1"
+          value="{{quality}}"
+          activeColor="#dc3a20"
+          block-size="20"
+          bindchanging="onQualityChange"
+          bindchange="onQualityChange"
+        />
+      </view>
+    </view>
+
+    <!-- 3 生成 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">3</text>
+        <text class="panel-head__title">生成</text>
+        <text class="panel-head__meta">{{stageText || '就绪'}}</text>
+      </view>
+
+      <view wx:if="{{resizing}}" class="progress">
+        <view class="progress__bar" style="width: {{percent}}%"></view>
+      </view>
+
+      <button class="btn-primary btn-block" loading="{{resizing}}" disabled="{{resizing}}" bindtap="onResize">
+        {{resizing ? '正在调整…' : '调整尺寸'}}
+      </button>
+      <view class="note note--center">所有处理都在你手机本地完成</view>
+    </view>
+
+    <!-- 结果 -->
+    <view wx:if="{{result}}" class="panel">
+      <view class="panel-head">
+        <view class="icon icon-check icon--sm icon--image panel-head__icon"></view>
+        <text class="panel-head__title">调整完成</text>
+        <text class="panel-head__meta readout">{{result.formatLabel}} / {{result.dimensionText}}</text>
+      </view>
+
+      <view class="frame frame--image">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <image class="frame__media media--fit" src="{{result.tempFilePath}}" mode="aspectFit" bindtap="onPreviewResult" />
+      </view>
+
+      <view class="specs">
+        <view class="spec">
+          <text class="spec__k">输出尺寸</text>
+          <text class="spec__v readout">{{result.dimensionText}}</text>
+        </view>
+        <view wx:if="{{result.mmText}}" class="spec">
+          <text class="spec__k">印刷尺寸</text>
+          <text class="spec__v readout">{{result.mmText}}</text>
+        </view>
+        <view class="spec">
+          <text class="spec__k">原图尺寸</text>
+          <text class="spec__v readout">{{result.originalText}}</text>
+        </view>
+        <view class="spec">
+          <text class="spec__k">缩放方式</text>
+          <text class="spec__v">{{result.modeLabel}}</text>
+        </view>
+        <view class="spec">
+          <text class="spec__k">输出体积</text>
+          <text class="spec__v readout">{{result.sizeText}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{result.cropped}}" class="note">已按目标比例居中裁剪掉一部分画面</view>
+
+      <view class="actions">
+        <button class="btn-quiet flex-1" bindtap="onPreviewResult">预览</button>
+        <button class="btn-primary flex-1" bindtap="onSaveToAlbum">{{result.saved ? '已存相册' : '保存到相册'}}</button>
+      </view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="panel panel--sub">
+      <view class="tip-list">
+        <view class="tip-item">处理在你手机本地完成；仅选图时会做一次内容安全检测，检测用图即时删除。</view>
+        <view class="tip-item">证件照按 300dpi 换算：一寸 25×35mm = 295×413 像素，二寸 35×49mm = 413×579 像素。</view>
+        <view class="tip-item">冲印前建议先确认对方要求的「毫米尺寸」与「文件大小上限」。</view>
+        <view class="tip-item">检测用图不会留存，尺寸与画质都由你决定。</view>
+      </view>
+    </view>
+  </view>
+</scroll-view>
+
+<!-- 离屏画布：只用于尺寸调整 -->
+<canvas type="2d" id="resizeCanvas" class="offscreen-canvas"></canvas>
+
+<!-- 广告解锁弹窗（公共组件） -->
+<ad-unlock-modal
+  id="adUnlockModal"
+  visible="{{adModal.visible}}"
+  loading="{{adModal.loading}}"
+  title="{{adModal.title}}"
+  content="{{adModal.content}}"
+  confirm-text="{{adModal.confirmText}}"
+  cancel-text="{{adModal.cancelText}}"
+  tips="{{adModal.tips}}"
+  bind:confirm="onAdUnlockConfirm"
+  bind:cancel="onAdUnlockCancel"
+></ad-unlock-modal>

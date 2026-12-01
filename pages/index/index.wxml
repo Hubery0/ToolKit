@@ -1,0 +1,156 @@
+<!-- 工具箱（App 首页）：搜索 + 分类标签 + 推荐位 + 按类别分节的卡片 -->
+<!-- 右上角放一个「清单」入口，用于查看工具清单与云环境自检（「我的」Tab 当前已停用） -->
+<navigation-bar title="工具百宝囊" back="{{false}}">
+  <view slot="right" class="nav-action" bindtap="onGoDiscover" hover-class="nav-action--hover">清单</view>
+</navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <!-- 搜索 -->
+    <view class="search">
+      <view class="icon icon-search icon--sm icon--faint"></view>
+      <input
+        class="search__input"
+        value="{{keyword}}"
+        placeholder="想用什么工具？搜一下"
+        placeholder-class="search__ph"
+        confirm-type="search"
+        bindinput="onSearchInput"
+      />
+      <view wx:if="{{keyword}}" class="search__clear" bindtap="onClearSearch">
+        <view class="icon icon-close icon--sm icon--faint"></view>
+      </view>
+    </view>
+
+    <!-- 分类标签：只显示真有工具的分类；一行放不下时左右滑动，不再换行 -->
+    <scroll-view
+      class="chips-scroll"
+      scroll-x
+      enhanced
+      show-scrollbar="{{false}}"
+    >
+      <view class="chips">
+        <view class="chip {{activeCat === '' ? 'is-on' : ''}}" data-key="" bindtap="onChipTap">全部</view>
+        <view
+          wx:for="{{chips}}"
+          wx:key="key"
+          class="chip {{activeCat === item.key ? 'is-on' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onChipTap"
+        >{{item.name}}</view>
+      </view>
+    </scroll-view>
+
+    <!-- 云环境提示：只给开发者看，正式版不显示（真实用户看到"上线前请配置"会觉得是半成品） -->
+    <view wx:if="{{isDev && !cloudReady}}" class="notice">
+      云环境未配置（仅开发版提示）。上线前请在 config.js 填写 cloud.envId。
+    </view>
+
+    <!--
+      热门推荐轮播：4 个功能工具（配置在 config/tools.js 的 hot 数组）
+      · 指示点自己画，不用 swiper 自带的 indicator-dots —— 自带的只能填颜色值，
+        无法用主题变量，会和整体配色脱节
+      · 有筛选（搜索/分类）时隐藏，避免和结果列表抢注意力
+    -->
+    <block wx:if="{{!filtering && hot.length}}">
+      <swiper
+        class="hot"
+        autoplay="{{true}}"
+        circular="{{true}}"
+        interval="4500"
+        duration="420"
+        bindchange="onHotChange"
+      >
+        <swiper-item wx:for="{{hot}}" wx:key="id">
+          <view
+            class="hero hot__card tile--{{item.tintKey}}"
+            data-id="{{item.id}}"
+            hover-class="hero--hover"
+            bindtap="onHotTap"
+          >
+            <view class="hero__body">
+              <view class="hero__badge">★ 热门推荐</view>
+              <view class="hero__title">{{item.name}}</view>
+              <view class="hero__desc hot__desc">{{item.blurb}}</view>
+              <view class="hero__cta">立即体验 →</view>
+            </view>
+            <view class="hero__tile tile--{{item.tintKey}}">
+              <view class="icon icon-{{item.icon}} icon--xl"></view>
+            </view>
+          </view>
+        </swiper-item>
+      </swiper>
+
+      <!-- 自定义指示点 -->
+      <view class="hot__dots">
+        <view
+          wx:for="{{hot}}"
+          wx:key="id"
+          class="hot__dot {{hotIndex === index ? 'is-on' : ''}}"
+        ></view>
+      </view>
+    </block>
+
+    <!-- 未筛选：按类别分节展示（图片工具 / 钱与工资 / 学习考试 …） -->
+    <block wx:if="{{!filtering}}">
+      <view wx:for="{{groups}}" wx:for-item="group" wx:key="key" class="group">
+        <view class="sect" data-key="{{group.key}}" bindtap="onSectTap">
+          <view class="sect__lead">
+            <text class="sect__title">{{group.name}}</text>
+            <text class="sect__desc">{{group.desc}}</text>
+          </view>
+          <text class="sect__more readout">{{group.more ? '更多 ›' : group.count + ' 个 ›'}}</text>
+        </view>
+
+        <view class="cards">
+          <view
+            wx:for="{{group.tools}}"
+            wx:for-item="tool"
+            wx:key="id"
+            class="card {{tool.available ? '' : 'card--off'}}"
+            hover-class="{{tool.available ? 'card--hover' : 'none'}}"
+            data-id="{{tool.id}}"
+            bindtap="onToolTap"
+          >
+            <view class="card__inner">
+              <view class="tile tile--{{tool.tintKey}}">
+                <view class="icon icon-{{tool.icon}} icon--lg"></view>
+              </view>
+              <view class="card__name">{{tool.name}}</view>
+              <view class="card__desc">{{tool.available ? tool.desc : tool.desc + '（开发中）'}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 有筛选：平铺结果 -->
+    <block wx:else>
+      <view class="sect">
+        <text class="sect__title">{{sectTitle}}</text>
+        <text class="sect__more" bindtap="onResetFilter">清除筛选</text>
+      </view>
+
+      <view class="cards">
+        <view
+          wx:for="{{list}}"
+          wx:key="id"
+          class="card {{item.available ? '' : 'card--off'}}"
+          hover-class="{{item.available ? 'card--hover' : 'none'}}"
+          data-id="{{item.id}}"
+          bindtap="onToolTap"
+        >
+          <view class="card__inner">
+            <view class="tile tile--{{item.tintKey}}">
+              <view class="icon icon-{{item.icon}} icon--lg"></view>
+            </view>
+            <view class="card__name">{{item.name}}</view>
+            <view class="card__desc">{{item.available ? item.desc : item.desc + '（开发中）'}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{!list.length}}" class="empty">没有找到相关工具，换个词试试</view>
+    </block>
+  </view>
+</scroll-view>

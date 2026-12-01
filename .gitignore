@@ -1,0 +1,30 @@
+# ==================== 微信开发者工具 ====================
+# 本机个人设置（libVersion / 编译选项等），每次导入都会变，不进仓库
+project.private.config.json
+# 构建产物与依赖
+miniprogram_npm/
+node_modules/
+
+# ==================== 云函数依赖 ====================
+# 部署时由云端安装（「上传并部署：云端安装依赖」）
+cloudfunctions/**/node_modules/
+
+# ==================== 系统 / 编辑器 ====================
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.log
+*.tmp
+
+# ==================== 本地私密配置 ====================
+.env
+.env.*
+*.local.js
+
+# ==================== 设计预览生成物 ====================
+# .design 下的源脚本、设计稿、图标备份保留；
+# preview/ 与 chrome-profile/ 是可再生成的产物（node .design/build-mocks.js），不入库
+.design/preview/
+.design/chrome-profile/

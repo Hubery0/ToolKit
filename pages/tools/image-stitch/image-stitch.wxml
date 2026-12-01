@@ -1,0 +1,250 @@
+<!-- 长图拼接（纯本机 Canvas，零服务器） -->
+<navigation-bar title="长图拼接" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <quota-bar
+      remaining="{{quotaState.remaining}}"
+      available="{{quotaState.available}}"
+      loading="{{quotaState.loading}}"
+    ></quota-bar>
+
+    <!-- 1 选择图片（数组顺序 = 拼接顺序） -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">1</text>
+        <text class="panel-head__title">选择图片</text>
+        <text class="panel-head__meta readout">{{sources.length}} / {{maxCount}}</text>
+      </view>
+
+      <view wx:if="{{!sources.length}}" class="frame frame--image picker" bindtap="onChoose">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <view class="picker__inner">
+          <view class="icon icon-camera icon--lg icon--image"></view>
+          <text class="picker__title">选择 {{minCount}} ~ {{maxCount}} 张图片</text>
+          <text class="picker__sub">按选择顺序从上到下拼接</text>
+        </view>
+      </view>
+
+      <block wx:else>
+        <view class="thumbs">
+          <view wx:for="{{sources}}" wx:key="path" class="thumb">
+            <text class="thumb__no readout">{{item.no}}</text>
+            <image class="thumb__img" src="{{item.path}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewSource" />
+            <view class="thumb__meta">
+              <text class="thumb__size readout">{{item.width}} × {{item.height}}</text>
+            </view>
+            <view class="thumb__ops">
+              <view
+                class="icon icon-up icon--sm {{index === 0 ? 'icon--faint' : 'icon--etch'}}"
+                data-index="{{index}}"
+                bindtap="onMoveUp"
+              ></view>
+              <view
+                class="icon icon-down icon--sm {{index === sources.length - 1 ? 'icon--faint' : 'icon--etch'}}"
+                data-index="{{index}}"
+                bindtap="onMoveDown"
+              ></view>
+              <view class="icon icon-close icon--sm icon--warn" data-index="{{index}}" bindtap="onRemove"></view>
+            </view>
+          </view>
+        </view>
+
+        <view class="rowops">
+          <view class="text-action" bindtap="onChoose">再添加</view>
+          <view class="text-action" bindtap="onClear">清空</view>
+        </view>
+        <view class="note">用 ↑ ↓ 调整上下顺序，顺序就是拼出来的顺序</view>
+      </block>
+    </view>
+
+    <!-- 2 拼接设置 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">2</text>
+        <text class="panel-head__title">拼接设置</text>
+        <text class="panel-head__meta readout">{{sources.length >= 2 ? '可拼接' : '至少 2 张'}}</text>
+      </view>
+
+      <view class="field">
+        <text class="field__k">拼接方向</text>
+        <view class="fmts">
+          <view
+            wx:for="{{directions}}"
+            wx:key="key"
+            class="fmt {{direction === item.key ? 'is-on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onDirectionTap"
+          >
+            <text class="fmt__label">{{item.label}}</text>
+            <text class="fmt__desc">{{item.desc}}</text>
+            <view class="fmt__bar"></view>
+          </view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field__k">对齐方式</text>
+        <view class="fmts">
+          <view
+            wx:for="{{aligns}}"
+            wx:key="key"
+            class="fmt {{align === item.key ? 'is-on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onAlignTap"
+          >
+            <text class="fmt__label">{{item.label}}</text>
+            <text class="fmt__desc">{{item.desc}}</text>
+            <view class="fmt__bar"></view>
+          </view>
+        </view>
+        <text class="field__tip">统一宽度会把所有图等比缩放到同一宽度（取最小宽度，不会放大变糊）</text>
+      </view>
+
+      <view class="field">
+        <text class="field__k">图片间距</text>
+        <view class="fmts fmts--three">
+          <view
+            wx:for="{{gaps}}"
+            wx:key="key"
+            class="fmt {{gapKey === item.key ? 'is-on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onGapTap"
+          >
+            <text class="fmt__label">{{item.label}}</text>
+            <view class="fmt__bar"></view>
+          </view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field__k">输出格式</text>
+        <view class="fmts">
+          <view
+            wx:for="{{outputs}}"
+            wx:key="key"
+            class="fmt {{outputFormat === item.key ? 'is-on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onOutputTap"
+          >
+            <text class="fmt__label readout">{{item.label}}</text>
+            <text class="fmt__desc">{{item.desc}}</text>
+            <view class="fmt__bar"></view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{qualityVisible}}" class="field">
+        <view class="field__row">
+          <text class="field__k">画质</text>
+          <text class="field__v readout">{{quality}}%</text>
+        </view>
+        <slider
+          class="slider"
+          min="{{qualityMin}}"
+          max="100"
+          step="1"
+          value="{{quality}}"
+          activeColor="#dc3a20"
+          block-size="20"
+          bindchanging="onQualityChange"
+          bindchange="onQualityChange"
+        />
+      </view>
+    </view>
+
+    <!-- 3 拼接 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">3</text>
+        <text class="panel-head__title">拼接</text>
+        <text class="panel-head__meta">{{stageText || '就绪'}}</text>
+      </view>
+
+      <view wx:if="{{stitching}}" class="progress">
+        <view class="progress__bar" style="width: {{percent}}%"></view>
+      </view>
+
+      <button
+        class="btn-primary btn-block"
+        loading="{{stitching}}"
+        disabled="{{stitching || sources.length < minCount}}"
+        bindtap="onStitch"
+      >
+        {{stitching ? '正在拼接…' : '拼接 ' + sources.length + ' 张成长图'}}
+      </button>
+      <view class="note note--center">拼接在你手机本地完成</view>
+    </view>
+
+    <!-- 结果 -->
+    <view wx:if="{{result}}" class="panel">
+      <view class="panel-head">
+        <view class="icon icon-check icon--sm icon--image panel-head__icon"></view>
+        <text class="panel-head__title">长图已生成</text>
+        <text class="panel-head__meta readout">{{result.formatLabel}} / {{result.dimensionText}}</text>
+      </view>
+
+      <view class="frame frame--image">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <image class="frame__media media--flow" src="{{result.tempFilePath}}" mode="widthFix" bindtap="onPreviewResult" />
+      </view>
+
+      <view class="specs">
+        <view class="spec">
+          <text class="spec__k">拼接张数</text>
+          <text class="spec__v readout">{{result.count}} 张</text>
+        </view>
+        <view class="spec">
+          <text class="spec__k">拼接方式</text>
+          <text class="spec__v">{{result.directionLabel}} · {{result.alignLabel}} · {{result.gapLabel}}</text>
+        </view>
+        <view class="spec">
+          <text class="spec__k">输出体积</text>
+          <text class="spec__v readout">{{result.sizeText}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{result.scaled}}" class="note">
+        长图超过平台上限（{{result.sourceDimensionText}}），已整体缩小到 {{result.scalePercent}}% 输出
+      </view>
+
+      <view class="actions">
+        <button class="btn-quiet flex-1" bindtap="onPreviewResult">预览原图</button>
+        <button class="btn-primary flex-1" bindtap="onSaveToAlbum">{{result.saved ? '已存相册' : '保存到相册'}}</button>
+      </view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="panel panel--sub">
+      <view class="tip-list">
+        <view class="tip-item">拼接在你手机本地完成；仅选图时会做一次内容安全检测，检测用图即时删除。</view>
+        <view class="tip-item">聊天记录拼接：建议「纵向 + 无缝 + 统一宽度」，接出来最自然。</view>
+        <view class="tip-item">长图有单边 4096px 的平台上限，超过会整体缩小（结果里会写明）。</view>
+        <view class="tip-item">一次最多 9 张，顺序可以随时调整。</view>
+      </view>
+    </view>
+  </view>
+</scroll-view>
+
+<!-- 离屏画布：只用于拼接 -->
+<canvas type="2d" id="stitchCanvas" class="offscreen-canvas"></canvas>
+
+<!-- 广告解锁弹窗（公共组件） -->
+<ad-unlock-modal
+  id="adUnlockModal"
+  visible="{{adModal.visible}}"
+  loading="{{adModal.loading}}"
+  title="{{adModal.title}}"
+  content="{{adModal.content}}"
+  confirm-text="{{adModal.confirmText}}"
+  cancel-text="{{adModal.cancelText}}"
+  tips="{{adModal.tips}}"
+  bind:confirm="onAdUnlockConfirm"
+  bind:cancel="onAdUnlockCancel"
+></ad-unlock-modal>

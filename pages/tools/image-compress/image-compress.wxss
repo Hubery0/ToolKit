@@ -1,0 +1,240 @@
+/**image-compress.wxss —— 图片压缩（单工具业务样式）
+ * 通用件（取景框 / 读数条 / 刻度尺 / 面板 / 规格行）都在 app.wxss，这里只放本工具独有的部分。
+ **/
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+}
+
+/* ============================ 选择区（空态取景框） ============================ */
+.picker {
+  min-height: 320rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.picker--hover {
+  background: var(--c-panel-sub);
+}
+
+.picker__inner {
+  text-align: center;
+  padding: 30rpx 0;
+}
+
+.picker__text {
+  margin-top: 18rpx;
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+}
+
+.picker__hint {
+  margin-top: 10rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+/* ============================ 取景框内的图片 ============================ */
+.media--fit {
+  height: 420rpx;
+}
+
+.media--flow {
+  height: auto;
+}
+
+/* ============================ 文本型次要操作 ============================ */
+.text-action {
+  margin-top: 22rpx;
+  padding: 6rpx 0;
+  text-align: center;
+  font-size: var(--fs-sub);
+  color: var(--c-signal-ink);
+}
+
+/* ============================ 压缩模式（蚀刻标签 + 琥珀底线） ============================ */
+.fmts {
+  display: flex;
+}
+
+.fmt {
+  flex: 1;
+  margin-right: 16rpx;
+  text-align: center;
+}
+
+.fmt:last-child {
+  margin-right: 0;
+}
+
+.fmt__label {
+  display: block;
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--c-etch);
+}
+
+.fmt__desc {
+  display: block;
+  min-height: 56rpx;
+  margin-top: 6rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+  line-height: 1.4;
+}
+
+.fmt__bar {
+  margin-top: 12rpx;
+  height: 4rpx;
+  background: transparent;
+}
+
+.fmt.is-on .fmt__label {
+  color: var(--c-ink);
+}
+
+.fmt.is-on .fmt__bar {
+  background: var(--c-signal);
+}
+
+/* ============================ 参数行 ============================ */
+.opt {
+  margin-top: 28rpx;
+  padding-top: 22rpx;
+  border-top: 1rpx solid var(--c-rule);
+}
+
+.opt__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.opt__k {
+  font-size: var(--fs-sub);
+  font-weight: 500;
+}
+
+.opt__v {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+}
+
+.opt__slider {
+  margin: 10rpx 0 0;
+}
+
+.note--block {
+  margin-top: 22rpx;
+  padding: 18rpx 20rpx;
+  background: var(--c-panel-sub);
+  border-left: 4rpx solid var(--c-signal);
+  font-size: var(--fs-note);
+  color: var(--c-etch);
+  line-height: 1.65;
+}
+
+/* ============================ 目标体积 ============================ */
+.tgt__input-wrap {
+  display: flex;
+  align-items: baseline;
+  border: 1rpx solid var(--c-rule-strong);
+  border-radius: 4rpx;
+  padding: 4rpx 14rpx;
+}
+
+.tgt__input {
+  width: 130rpx;
+  height: 48rpx;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  text-align: right;
+}
+
+.tgt__presets {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 18rpx;
+}
+
+.tgt__preset {
+  font-size: var(--fs-note);
+  line-height: 48rpx;
+  padding: 0 18rpx;
+  border: 1rpx solid var(--c-rule-strong);
+  border-radius: 4rpx;
+  color: var(--c-etch);
+  margin: 0 12rpx 12rpx 0;
+}
+
+.tgt__preset.is-on {
+  border-color: var(--c-signal);
+  background: var(--c-signal-wash);
+  color: var(--c-signal-ink);
+  font-weight: 600;
+}
+
+/* ============================ 分段选择（输出格式） ============================ */
+.seg {
+  display: flex;
+  margin-top: 14rpx;
+  border: 1rpx solid var(--c-rule-strong);
+  border-radius: 6rpx;
+  overflow: hidden;
+}
+
+.seg__item {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+}
+
+.seg__item + .seg__item {
+  border-left: 1rpx solid var(--c-rule-strong);
+}
+
+.seg__item.is-on {
+  background: var(--c-signal-wash);
+  color: var(--c-signal-ink);
+  font-weight: 600;
+}
+
+/* ============================ 进度 ============================ */
+.progress {
+  margin-bottom: 26rpx;
+}
+
+/* ============================ 结果操作 ============================ */
+.actions {
+  display: flex;
+  margin-top: 28rpx;
+}
+
+.actions .btn-quiet {
+  margin-right: 18rpx;
+}
+
+.actions button {
+  flex: 1;
+  height: 88rpx;
+  line-height: 86rpx;
+  font-size: var(--fs-body);
+}
+
+/* ============================ 离屏画布 ============================ */
+.offscreen-canvas {
+  position: fixed;
+  left: -2000rpx;
+  top: -2000rpx;
+  width: 300rpx;
+  height: 300rpx;
+}

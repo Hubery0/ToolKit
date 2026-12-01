@@ -1,0 +1,98 @@
+<!-- 图片取色器（独立工具页面） -->
+<navigation-bar title="图片取色器" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <quota-bar
+      remaining="{{quotaState.remaining}}"
+      free="{{quotaState.free}}"
+      bonus="{{quotaState.bonus}}"
+      loading="{{quotaState.loading}}"
+      available="{{quotaState.available}}"
+    />
+
+    <!-- 1. 选择图片 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">1</text>
+        <text class="panel-head__title">选择图片</text>
+        <text class="panel-head__meta">{{source ? '点图取色' : '未选择'}}</text>
+      </view>
+
+      <view wx:if="{{!source}}" class="frame frame--image picker" bindtap="onChoose" hover-class="picker--hover">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <view class="picker__inner">
+          <view class="icon icon-sparkle icon--xl icon--image"></view>
+          <view class="picker__text">选择一张图片</view>
+          <view class="picker__hint readout">点哪里取哪里，自动配一组色</view>
+        </view>
+      </view>
+
+      <block wx:else>
+        <view class="color-canvas-wrap">
+          <canvas
+            type="2d"
+            id="colorCanvas"
+            class="color-canvas"
+            bindtouchstart="onPick"
+            catchtouchmove="onPick"
+          ></canvas>
+        </view>
+        <view class="note">在图片上点按或滑动取色；四周留白区域不取色。</view>
+        <view class="text-action" bindtap="onChoose">重新选择</view>
+      </block>
+    </view>
+
+    <!-- 2. 当前颜色 -->
+    <view wx:if="{{picked}}" class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">2</text>
+        <text class="panel-head__title">当前颜色</text>
+      </view>
+
+      <view class="picked">
+        <view class="picked__swatch" style="background: {{picked.css}}"></view>
+        <view class="picked__meta">
+          <view class="picked__hex readout">{{picked.hex}}</view>
+          <view class="picked__line readout">RGB {{picked.rgbText}}</view>
+          <view class="picked__line readout">HSL {{picked.hslText}}</view>
+        </view>
+      </view>
+
+      <button class="btn-primary btn-block" bindtap="onCopyHex">复制 HEX {{picked.hex}}</button>
+    </view>
+
+    <!-- 3. 配色板 -->
+    <view wx:if="{{palette.length}}" class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">3</text>
+        <text class="panel-head__title">主要配色</text>
+        <text class="panel-head__meta readout">点色块复制</text>
+      </view>
+
+      <view class="palette">
+        <view
+          wx:for="{{palette}}"
+          wx:key="hex"
+          class="palette__item"
+          data-index="{{index}}"
+          bindtap="onPaletteTap"
+        >
+          <view class="palette__swatch" style="background: {{item.css}}"></view>
+          <view class="palette__hex readout">{{item.hex}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="panel panel--sub">
+      <view class="tip-list">
+        <view class="tip-item">色值可用于设计稿、PPT、网页配色。</view>
+        <view class="tip-item">取色在手机本地完成；仅选图时会做一次内容安全检测。</view>
+      </view>
+    </view>
+  </view>
+</scroll-view>

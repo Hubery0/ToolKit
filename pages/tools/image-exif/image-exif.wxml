@@ -1,0 +1,170 @@
+<!-- 图片信息与隐私（EXIF 查看 / 清除） -->
+<navigation-bar title="图片信息与隐私" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <quota-bar
+      remaining="{{quotaState.remaining}}"
+      free="{{quotaState.free}}"
+      bonus="{{quotaState.bonus}}"
+      loading="{{quotaState.loading}}"
+      available="{{quotaState.available}}"
+    />
+
+    <!-- 1. 选择图片 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">1</text>
+        <text class="panel-head__title">选择图片</text>
+        <text class="panel-head__meta">{{source ? '已选择' : '未选择'}}</text>
+      </view>
+
+      <view wx:if="{{!source}}" class="frame frame--image picker" bindtap="onChoose" hover-class="picker--hover">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <view class="picker__inner">
+          <view class="icon icon-shield icon--xl icon--utility"></view>
+          <view class="picker__text">选择一张图片</view>
+          <view class="picker__hint readout">查看拍摄信息 / 清除位置与设备信息</view>
+        </view>
+      </view>
+
+      <block wx:else>
+        <view class="frame frame--image">
+          <view class="frame__corner frame__corner--tl"></view>
+          <view class="frame__corner frame__corner--tr"></view>
+          <view class="frame__corner frame__corner--bl"></view>
+          <view class="frame__corner frame__corner--br"></view>
+          <image class="frame__media media--fit" src="{{source.path}}" mode="aspectFit" bindtap="onPreview" />
+        </view>
+
+        <view class="specs">
+          <view class="spec">
+            <text class="spec__k">文件</text>
+            <text class="spec__v ellipsis">{{source.name}}</text>
+          </view>
+          <view class="spec">
+            <text class="spec__k">尺寸</text>
+            <text class="spec__v readout">{{source.width}} × {{source.height}}</text>
+          </view>
+          <view class="spec">
+            <text class="spec__k">体积</text>
+            <text class="spec__v readout">{{source.sizeText}}</text>
+          </view>
+          <view class="spec">
+            <text class="spec__k">格式</text>
+            <text class="spec__v readout">{{meta.typeLabel}}</text>
+          </view>
+        </view>
+
+        <view class="text-action" bindtap="onChoose">重新选择</view>
+      </block>
+    </view>
+
+    <!-- 2. 拍摄信息 -->
+    <view wx:if="{{meta}}" class="panel">
+      <view class="panel-head">
+        <view class="icon icon-shield icon--sm icon--utility panel-head__icon"></view>
+        <text class="panel-head__title">拍摄信息</text>
+        <text class="panel-head__meta readout">{{meta.bytesText}}</text>
+      </view>
+
+      <view wx:if="{{meta.tags.length}}" class="exif-list">
+        <view wx:for="{{meta.tags}}" wx:key="key" class="exif-row">
+          <text class="exif-row__k">{{item.label}}</text>
+          <text class="exif-row__v ellipsis">{{item.value}}</text>
+        </view>
+      </view>
+
+      <view wx:else class="note">这张图片里没有读到相机、时间等拍摄信息（可能已经被微信压缩过）。</view>
+
+      <!-- 定位单独强调：这是最敏感的隐私项 -->
+      <view wx:if="{{meta.gps}}" class="exif-gps">
+        <view class="exif-gps__head">
+          <view class="icon icon-info icon--sm icon--signal"></view>
+          <text class="exif-gps__title">包含拍摄地点</text>
+        </view>
+        <view class="exif-gps__value readout">{{meta.gps.text}}</view>
+        <view class="exif-gps__hint">发原图时，这段位置信息会一起带出去</view>
+      </view>
+
+      <view wx:elif="{{meta.hasExif}}" class="note">有拍摄信息，但没有记录 GPS 位置。</view>
+      <view wx:else class="note">没有发现 GPS 位置信息。</view>
+    </view>
+
+    <!-- 3. 清除 -->
+    <view wx:if="{{source}}" class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">3</text>
+        <text class="panel-head__title">清除元数据</text>
+        <text class="panel-head__meta">{{cleaning ? '处理中' : '就绪'}}</text>
+      </view>
+
+      <button class="btn-primary btn-block" disabled="{{cleaning}}" bindtap="onClean">
+        {{cleaning ? '正在清除…' : '清除元数据并生成新图'}}
+      </button>
+
+      <view class="note">
+        JPG / PNG 会直接删掉元数据段，像素完全不动；其他格式会重新编码为 JPG。
+      </view>
+    </view>
+
+    <!-- 结果 -->
+    <view wx:if="{{result}}" class="panel">
+      <view class="panel-head">
+        <view class="icon icon-check icon--sm icon--utility panel-head__icon"></view>
+        <text class="panel-head__title">已生成干净版本</text>
+        <text class="panel-head__meta readout">{{result.lossless ? '无损' : '已重编码'}}</text>
+      </view>
+
+      <view class="readout-bar">
+        <view class="readout-bar__pair">
+          <view class="readout-bar__side">
+            <view class="readout-bar__label">原图</view>
+            <view class="readout-bar__value readout">{{result.sizeBeforeText}}</view>
+          </view>
+          <view class="readout-bar__side readout-bar__side--right">
+            <view class="readout-bar__label">清除后</view>
+            <view class="readout-bar__value readout-bar__value--signal readout">{{result.sizeText}}</view>
+          </view>
+        </view>
+        <view class="readout-bar__delta readout-bar__delta--good">
+          {{result.lossless ? '去掉 ' + result.removed + ' 段元数据' : '已重新编码，元数据已清除'}}{{result.savedText ? '，体积减小 ' + result.savedText : ''}}
+        </view>
+      </view>
+
+      <view class="actions">
+        <button class="btn-quiet flex-1" bindtap="onShare">发送到聊天</button>
+        <button class="btn-primary flex-1" bindtap="onSaveToAlbum">
+          {{result.saved ? '已存相册' : '保存到相册'}}
+        </button>
+      </view>
+
+      <view class="text-action" bindtap="onReset">处理另一张</view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="panel panel--sub">
+      <view class="tip-list">
+        <view class="tip-item">只有在聊天里勾选「原图」时，照片才会带着拍摄地点；普通发送通常已被压缩。</view>
+        <view class="tip-item">清除的是元数据，不会改变画面；JPG / PNG 为无损删除，不重新压缩。</view>
+        <view class="tip-item">图片全程在手机本地读取，不会上传服务器。</view>
+      </view>
+    </view>
+  </view>
+</scroll-view>
+
+<ad-unlock-modal
+  id="adUnlockModal"
+  visible="{{adModal.visible}}"
+  loading="{{adModal.loading}}"
+  title="{{adModal.title}}"
+  content="{{adModal.content}}"
+  reward-per-ad="{{adModal.rewardPerAd}}"
+  bind:confirm="onAdUnlockConfirm"
+  bind:cancel="onAdUnlockCancel"
+/>
+
+<canvas type="2d" id="exifCanvas" class="offscreen-canvas"></canvas>

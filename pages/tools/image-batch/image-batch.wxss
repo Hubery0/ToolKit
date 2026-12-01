@@ -1,0 +1,170 @@
+/**image-batch.wxss —— 批量压缩与水印（单工具业务样式） */
+@import "../../../assets/tool-common.wxss";
+
+/* ============================ 已选图片缩略图 ============================ */
+.shots {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -6rpx;
+}
+
+.shot {
+  position: relative;
+  width: 25%;
+  padding: 6rpx;
+  box-sizing: border-box;
+}
+
+.shot__img {
+  display: block;
+  width: 100%;
+  height: 140rpx;
+  border-radius: var(--radius-s);
+  background: var(--c-panel-sub);
+}
+
+.shot__del {
+  position: absolute;
+  top: 12rpx;
+  right: 12rpx;
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 36rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: rgba(20, 23, 28, 0.66);
+  color: #ffffff;
+  font-size: 28rpx;
+}
+
+.batch-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+.batch-meta__add {
+  color: var(--c-signal-ink);
+}
+
+/* ============================ 水印输入 ============================ */
+.batch-input {
+  margin-top: 16rpx;
+  height: 76rpx;
+  padding: 0 20rpx;
+  border: 1rpx solid var(--c-rule-strong);
+  border-radius: 6rpx;
+  font-size: var(--fs-sub);
+  color: var(--c-ink);
+}
+
+.batch-input__ph {
+  color: var(--c-faint);
+}
+
+/* ============================ 单个水印：九宫格位置 ============================ */
+.pos-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 14rpx -6rpx 0;
+}
+
+.pos-cell {
+  width: calc(33.333% - 12rpx);
+  margin: 6rpx;
+  padding: 14rpx 0;
+  text-align: center;
+  box-sizing: border-box;
+  border: 1rpx solid var(--c-rule-strong);
+  border-radius: 6rpx;
+  font-size: var(--fs-note);
+  color: var(--c-etch);
+}
+
+.pos-cell.is-on {
+  border-color: var(--c-signal);
+  background: var(--c-signal-wash);
+  color: var(--c-signal-ink);
+  font-weight: 600;
+}
+
+/* ============================ 水印颜色 ============================ */
+.color-row {
+  display: flex;
+  margin-top: 16rpx;
+}
+
+.color-dot {
+  width: 64rpx;
+  height: 64rpx;
+  margin-right: 16rpx;
+  border-radius: 50%;
+  border: 2rpx solid var(--c-rule);
+  box-sizing: border-box;
+}
+
+.color-dot.is-on {
+  border: 4rpx solid var(--c-signal);
+  box-shadow: 0 0 0 4rpx var(--c-signal-wash);
+}
+
+/* ============================ 结果列表 ============================ */
+.res-list {
+  margin-top: 4rpx;
+}
+
+.res-item {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid var(--c-rule);
+}
+
+.res-item:last-child {
+  border-bottom: 0;
+}
+
+.res-item__thumb {
+  flex: none;
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: var(--radius-s);
+  background: var(--c-panel-sub);
+}
+
+.res-item__thumb--fail {
+  line-height: 96rpx;
+  text-align: center;
+  color: var(--c-signal-ink);
+  font-size: var(--fs-title);
+}
+
+.res-item__meta {
+  flex: 1;
+  min-width: 0;
+  margin-left: 18rpx;
+}
+
+.res-item__name {
+  font-size: var(--fs-sub);
+  color: var(--c-ink);
+}
+
+.res-item__sub {
+  margin-top: 6rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+.res-item__save {
+  flex: none;
+  margin-left: 12rpx;
+}
+
+.res-item__save.is-done {
+  color: var(--c-faint);
+  border-color: var(--c-rule);
+}

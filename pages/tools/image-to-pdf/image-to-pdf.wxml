@@ -1,0 +1,160 @@
+<!-- 图片转 PDF（独立工具页面） -->
+<navigation-bar title="图片转 PDF" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <quota-bar
+      remaining="{{quotaState.remaining}}"
+      free="{{quotaState.free}}"
+      bonus="{{quotaState.bonus}}"
+      loading="{{quotaState.loading}}"
+      available="{{quotaState.available}}"
+    />
+
+    <!-- 1. 选择图片 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">1</text>
+        <text class="panel-head__title">选择图片</text>
+        <text class="panel-head__meta readout">{{files.length}} / {{maxCount}}</text>
+      </view>
+
+      <view wx:if="{{!files.length}}" class="frame frame--image picker" bindtap="onChoose" hover-class="picker--hover">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <view class="picker__inner">
+          <view class="icon icon-camera icon--xl icon--image"></view>
+          <view class="picker__text">选择图片（可多选）</view>
+          <view class="picker__hint readout">最多 {{maxCount}} 张 · 按选择顺序排页</view>
+        </view>
+      </view>
+
+      <block wx:else>
+        <view class="pdf-list">
+          <view wx:for="{{files}}" wx:key="path" class="pdf-item">
+            <view class="pdf-item__no readout">{{index + 1}}</view>
+            <image class="pdf-item__thumb" src="{{item.path}}" mode="aspectFill" />
+            <view class="pdf-item__meta">
+              <view class="pdf-item__name ellipsis">{{item.name}}</view>
+              <view class="pdf-item__sub readout">{{item.sizeText}}{{item.width ? ' · ' + item.width + '×' + item.height : ''}}</view>
+            </view>
+            <view class="pdf-item__ops">
+              <view
+                class="pdf-op {{index === 0 ? 'pdf-op--off' : ''}}"
+                data-index="{{index}}"
+                data-dir="-1"
+                bindtap="onMove"
+              >↑</view>
+              <view
+                class="pdf-op {{index === files.length - 1 ? 'pdf-op--off' : ''}}"
+                data-index="{{index}}"
+                data-dir="1"
+                bindtap="onMove"
+              >↓</view>
+              <view class="pdf-op pdf-op--del" data-index="{{index}}" bindtap="onRemove">×</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="pdf-add" bindtap="onChoose">
+          <view class="icon icon-camera icon--sm icon--signal"></view>
+          <text>继续添加图片（{{totalSizeText}}）</text>
+        </view>
+      </block>
+
+      <view class="note">图片只用于生成 PDF；选图时会做一次内容安全检测，检测用图即时删除。</view>
+    </view>
+
+    <!-- 2. 页面设置 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">2</text>
+        <text class="panel-head__title">页面设置</text>
+      </view>
+
+      <view class="seg">
+        <view
+          wx:for="{{pageModes}}"
+          wx:key="key"
+          class="seg__item {{pageMode === item.key ? 'is-on' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onSelectPageMode"
+        >{{item.label}}</view>
+      </view>
+
+      <view class="note">
+        {{pageMode === 'a4' ? 'A4 纸：适合打印，图片按比例居中，四周留白。' : '贴合图片：页面尺寸跟随图片比例，没有白边，适合手机阅读。'}}
+      </view>
+    </view>
+
+    <!-- 3. 生成 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">3</text>
+        <text class="panel-head__title">生成 PDF</text>
+        <text class="panel-head__meta">{{generating ? stageText : '就绪'}}</text>
+      </view>
+
+      <view wx:if="{{generating}}" class="ruler progress">
+        <view class="ruler__fill" style="width: {{percent}}%"></view>
+      </view>
+
+      <button class="btn-primary btn-block" disabled="{{!files.length || generating}}" bindtap="onGenerate">
+        {{generating ? '生成中 ' + percent + '%' : '生成 PDF'}}
+      </button>
+    </view>
+
+    <!-- 结果 -->
+    <view wx:if="{{result}}" class="panel">
+      <view class="panel-head">
+        <view class="icon icon-check icon--sm icon--image panel-head__icon"></view>
+        <text class="panel-head__title">PDF 已生成</text>
+        <text class="panel-head__meta readout">{{result.pageCount}} 页</text>
+      </view>
+
+      <view class="pdf-file">
+        <view class="icon icon-doc icon--lg icon--image"></view>
+        <view class="pdf-file__meta">
+          <view class="pdf-file__name ellipsis">{{result.name}}</view>
+          <view class="pdf-file__sub readout">{{result.sizeText}} · {{result.pageCount}} 页</view>
+        </view>
+      </view>
+
+      <view class="actions">
+        <button class="btn-quiet flex-1" bindtap="onPreviewPdf">打开预览</button>
+        <button class="btn-primary flex-1" bindtap="onSharePdf">发送到聊天</button>
+      </view>
+
+      <view wx:if="{{isDev}}" class="note">
+        开发者工具不支持直接把文件发到聊天：点「打开预览」后，用右上角「…」→「发送给朋友」；真机上「发送到聊天」可直接使用。
+      </view>
+
+      <view class="text-action" bindtap="onReset">重新做一份</view>
+      <view class="note">PDF 只保存在本机临时目录；需要长期保存请「发送到聊天」或转发给自己。</view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="panel panel--sub">
+      <view class="tip-list">
+        <view class="tip-item">每页一张图片，按上面的顺序排列，可用 ↑ ↓ 调整。</view>
+        <view class="tip-item">生成过程完全在手机本地完成，不上传服务器。</view>
+        <view class="tip-item">图片过大时会等比缩到最长边 1600px，保证 PDF 不臃肿。</view>
+      </view>
+    </view>
+  </view>
+</scroll-view>
+
+<ad-unlock-modal
+  id="adUnlockModal"
+  visible="{{adModal.visible}}"
+  loading="{{adModal.loading}}"
+  title="{{adModal.title}}"
+  content="{{adModal.content}}"
+  reward-per-ad="{{adModal.rewardPerAd}}"
+  bind:confirm="onAdUnlockConfirm"
+  bind:cancel="onAdUnlockCancel"
+/>
+
+<canvas type="2d" id="pdfCanvas" class="offscreen-canvas"></canvas>

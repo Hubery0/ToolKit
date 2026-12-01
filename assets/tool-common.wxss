@@ -1,0 +1,163 @@
+/**
+ * ============================================================================
+ *  工具页公共样式（新工具复用）
+ * ----------------------------------------------------------------------------
+ *  只收录多个图片工具都会用到、但尚未放进 app.wxss 的零件：
+ *    页面骨架 / 空态选图 / 取景框图片 / 分段选择 / 参数行 / 进度 / 操作按钮 /
+ *    离屏画布。
+ *  使用方式：在工具页 wxss 顶部 `@import "../../../assets/tool-common.wxss";`
+ *  （路径按页面所在层级调整）。
+ * ============================================================================
+ */
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+}
+
+/* ============================ 空态：选择图片 ============================ */
+.picker {
+  min-height: 320rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.picker--hover {
+  background: var(--c-panel-sub);
+}
+
+.picker__inner {
+  text-align: center;
+  padding: 30rpx 0;
+}
+
+.picker__text {
+  margin-top: 18rpx;
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+}
+
+.picker__hint {
+  margin-top: 10rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+/* ============================ 取景框里的图片 ============================ */
+.media--fit {
+  height: 420rpx;
+}
+
+.media--flow {
+  height: auto;
+}
+
+/* ============================ 文本型次要操作 ============================ */
+.text-action {
+  margin-top: 22rpx;
+  padding: 6rpx 0;
+  text-align: center;
+  font-size: var(--fs-sub);
+  color: var(--c-signal-ink);
+}
+
+/* ============================ 分段选择 ============================ */
+.seg {
+  display: flex;
+  margin-top: 14rpx;
+  border: 1rpx solid var(--c-rule-strong);
+  border-radius: 6rpx;
+  overflow: hidden;
+}
+
+.seg__item {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+}
+
+.seg__item + .seg__item {
+  border-left: 1rpx solid var(--c-rule-strong);
+}
+
+.seg__item.is-on {
+  background: var(--c-signal-wash);
+  color: var(--c-signal-ink);
+  font-weight: 600;
+}
+
+/* ============================ 参数行 ============================ */
+.opt {
+  margin-top: 28rpx;
+  padding-top: 22rpx;
+  border-top: 1rpx solid var(--c-rule);
+}
+
+.opt__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.opt__k {
+  font-size: var(--fs-sub);
+  font-weight: 500;
+}
+
+.opt__v {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+}
+
+.opt__slider {
+  margin: 10rpx 0 0;
+}
+
+.note--block {
+  margin-top: 22rpx;
+  padding: 18rpx 20rpx;
+  background: var(--c-panel-sub);
+  border-left: 4rpx solid var(--c-signal);
+  font-size: var(--fs-note);
+  color: var(--c-etch);
+  line-height: 1.65;
+}
+
+/* ============================ 进度条 ============================ */
+.progress {
+  margin-bottom: 26rpx;
+}
+
+/* ============================ 结果操作 ============================ */
+.actions {
+  display: flex;
+  margin-top: 28rpx;
+}
+
+.actions .btn-quiet {
+  margin-right: 18rpx;
+}
+
+.actions button {
+  flex: 1;
+  height: 88rpx;
+  line-height: 86rpx;
+  font-size: var(--fs-body);
+}
+
+/* ============================ 离屏画布 ============================ */
+.offscreen-canvas {
+  position: fixed;
+  left: -2000rpx;
+  top: -2000rpx;
+  width: 300rpx;
+  height: 300rpx;
+}

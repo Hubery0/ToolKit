@@ -1,0 +1,218 @@
+/**watermark.wxss —— 图片加水印（Tab 页）**/
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+}
+
+/* tabBar 页面底部留白，避免内容贴到导航栏 */
+.page-body {
+  padding: 16rpx 24rpx calc(60rpx + env(safe-area-inset-bottom));
+}
+
+/* ============================ 选图区 ============================ */
+.picker__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 90rpx 0;
+}
+
+.picker__title {
+  margin-top: 22rpx;
+  font-size: var(--fs-body);
+  color: var(--c-ink);
+}
+
+.picker__sub {
+  margin-top: 10rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+  letter-spacing: 1rpx;
+}
+
+/* ============================ 表单字段 ============================ */
+.field {
+  padding: 24rpx 0;
+  border-top: 1rpx solid var(--c-rule);
+}
+
+.field:first-of-type {
+  border-top: none;
+}
+
+.field__k {
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+}
+
+.field__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.field__v {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+}
+
+.field__tip {
+  display: block;
+  margin-top: 4rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+  line-height: 1.5;
+}
+
+.field__input {
+  margin-top: 16rpx;
+  height: 84rpx;
+  padding: 0 24rpx;
+  font-size: var(--fs-body);
+  color: var(--c-ink);
+  background: var(--c-panel-sub);
+  border-radius: var(--radius-s);
+}
+
+.field__ph {
+  color: var(--c-faint);
+}
+
+.slider {
+  margin: 12rpx 0 0;
+}
+
+/* ============================ 颜色 ============================ */
+.swatches {
+  display: flex;
+  margin-top: 18rpx;
+}
+
+.swatch {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.swatch__dot {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: var(--radius-pill);
+  border: 1rpx solid var(--c-rule);
+}
+
+.swatch.is-on .swatch__dot {
+  border: 4rpx solid var(--c-signal);
+}
+
+.swatch__label {
+  margin-top: 10rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+.swatch.is-on .swatch__label {
+  color: var(--c-ink);
+}
+
+/* ============================ 九宫格位置 ============================ */
+.gridpick {
+  display: flex;
+  flex-wrap: wrap;
+  width: 300rpx;
+  margin: 18rpx auto 6rpx;
+  padding: 12rpx;
+  background: var(--c-panel-sub);
+  border-radius: var(--radius-s);
+}
+
+.gridpick__cell {
+  box-sizing: border-box;
+  width: 33.33%;
+  height: 76rpx;
+  border: 2rpx solid transparent;
+  background: var(--c-panel);
+  border-radius: 6rpx;
+}
+
+.gridpick__cell.is-on {
+  background: var(--c-signal-wash);
+  border-color: var(--c-signal);
+}
+
+/* ============================ 输出格式 ============================ */
+.fmts {
+  display: flex;
+  margin-top: 18rpx;
+}
+
+.fmt {
+  flex: 1;
+  margin-right: 18rpx;
+  text-align: center;
+}
+
+.fmt:last-child {
+  margin-right: 0;
+}
+
+.fmt__label {
+  display: block;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: var(--c-etch);
+}
+
+.fmt__desc {
+  display: block;
+  min-height: 40rpx;
+  margin-top: 6rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+.fmt__bar {
+  margin-top: 12rpx;
+  height: 4rpx;
+  background: transparent;
+}
+
+.fmt.is-on .fmt__label {
+  color: var(--c-ink);
+}
+
+.fmt.is-on .fmt__bar {
+  background: var(--c-signal);
+}
+
+/* ============================ 进度 ============================ */
+.progress {
+  height: 8rpx;
+  margin-bottom: 26rpx;
+  background: var(--c-panel-sub);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.progress__bar {
+  height: 100%;
+  background: var(--c-signal);
+  border-radius: var(--radius-pill);
+}
+
+/* ============================ 离屏画布 ============================ */
+.offscreen-canvas {
+  position: fixed;
+  left: -2000rpx;
+  top: -2000rpx;
+  width: 300rpx;
+  height: 300rpx;
+}

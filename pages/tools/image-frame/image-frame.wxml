@@ -1,0 +1,205 @@
+<!-- 图片边框圆角（独立工具页面） -->
+<navigation-bar title="图片边框圆角" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <quota-bar
+      remaining="{{quotaState.remaining}}"
+      free="{{quotaState.free}}"
+      bonus="{{quotaState.bonus}}"
+      loading="{{quotaState.loading}}"
+      available="{{quotaState.available}}"
+    />
+
+    <!-- 1. 选择图片 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">1</text>
+        <text class="panel-head__title">选择图片</text>
+        <text class="panel-head__meta">{{source ? '已选择' : '未选择'}}</text>
+      </view>
+
+      <view wx:if="{{!source}}" class="frame frame--image picker" bindtap="onChoose" hover-class="picker--hover">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <view class="picker__inner">
+          <view class="icon icon-camera icon--xl icon--image"></view>
+          <view class="picker__text">选择一张图片</view>
+          <view class="picker__hint readout">白边 / 拍立得 / 圆角</view>
+        </view>
+      </view>
+
+      <block wx:else>
+        <view class="frame-preview" style="{{previewStyle}}">
+          <image class="frame-preview__img" src="{{source.path}}" mode="widthFix" style="{{imageStyle}}" />
+        </view>
+
+        <view class="specs">
+          <view class="spec">
+            <text class="spec__k">原图尺寸</text>
+            <text class="spec__v readout">{{source.width}} × {{source.height}}</text>
+          </view>
+          <view class="spec">
+            <text class="spec__k">体积</text>
+            <text class="spec__v readout">{{source.sizeText}}</text>
+          </view>
+        </view>
+
+        <view class="text-action" bindtap="onChoose">重新选择</view>
+      </block>
+    </view>
+
+    <!-- 2. 边框设置 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">2</text>
+        <text class="panel-head__title">边框设置</text>
+        <text class="panel-head__meta readout">{{padding}} px / 圆角 {{radius}} px</text>
+      </view>
+
+      <view class="presets">
+        <view
+          wx:for="{{presets}}"
+          wx:key="key"
+          class="preset {{presetKey === item.key ? 'is-on' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onPresetTap"
+        >{{item.label}}</view>
+      </view>
+
+      <view class="opt">
+        <view class="opt__head">
+          <text class="opt__k">留白宽度</text>
+          <text class="opt__v readout">{{padding}} px</text>
+        </view>
+        <slider
+          class="opt__slider"
+          min="{{paddingMin}}"
+          max="{{paddingMax}}"
+          step="{{paddingStep}}"
+          value="{{padding}}"
+          activeColor="#F2B01E"
+          backgroundColor="#D3D8E0"
+          block-color="#14171C"
+          block-size="18"
+          bindchanging="onPaddingChanging"
+          bindchange="onPaddingChange"
+        />
+      </view>
+
+      <view class="opt">
+        <view class="opt__head">
+          <text class="opt__k">圆角半径</text>
+          <text class="opt__v readout">{{radius}} px</text>
+        </view>
+        <slider
+          class="opt__slider"
+          min="{{radiusMin}}"
+          max="{{radiusMax}}"
+          step="{{radiusStep}}"
+          value="{{radius}}"
+          activeColor="#F2B01E"
+          backgroundColor="#D3D8E0"
+          block-color="#14171C"
+          block-size="18"
+          bindchanging="onRadiusChanging"
+          bindchange="onRadiusChange"
+        />
+      </view>
+
+      <view class="opt">
+        <view class="opt__k">背景色</view>
+        <view class="swatches">
+          <view
+            wx:for="{{colors}}"
+            wx:key="*this"
+            class="swatch {{color === item ? 'is-on' : ''}}"
+            style="background: {{item}}"
+            data-color="{{item}}"
+            bindtap="onColorTap"
+          ></view>
+        </view>
+        <view class="note">圆角外侧会用这个背景色填充（JPG 不支持透明）。</view>
+      </view>
+    </view>
+
+    <!-- 3. 生成 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">3</text>
+        <text class="panel-head__title">生成</text>
+        <text class="panel-head__meta">{{generating ? stageText : '就绪'}}</text>
+      </view>
+
+      <view wx:if="{{generating}}" class="ruler progress">
+        <view class="ruler__fill" style="width: {{percent}}%"></view>
+      </view>
+
+      <button class="btn-primary btn-block" disabled="{{!source || generating}}" bindtap="onGenerate">
+        {{generating ? '生成中 ' + percent + '%' : '生成图片'}}
+      </button>
+    </view>
+
+    <!-- 结果 -->
+    <view wx:if="{{result}}" class="panel">
+      <view class="panel-head">
+        <view class="icon icon-check icon--sm icon--image panel-head__icon"></view>
+        <text class="panel-head__title">生成结果</text>
+        <text class="panel-head__meta readout">{{result.dimensionText}}</text>
+      </view>
+
+      <view class="frame frame--image">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <image class="frame__media media--flow" src="{{result.path}}" mode="widthFix" bindtap="onPreviewResult" />
+      </view>
+
+      <view class="readout-bar">
+        <view class="readout-bar__pair">
+          <view class="readout-bar__side">
+            <view class="readout-bar__label">输出尺寸</view>
+            <view class="readout-bar__value readout">{{result.dimensionText}}</view>
+          </view>
+          <view class="readout-bar__side readout-bar__side--right">
+            <view class="readout-bar__label">体积</view>
+            <view class="readout-bar__value readout-bar__value--signal readout">{{result.sizeText}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{result.scaled}}" class="note">原图很大，已按 4096px 上限等比缩小后再加边框。</view>
+
+      <view class="actions">
+        <button class="btn-quiet flex-1" bindtap="onPreviewResult">预览</button>
+        <button class="btn-primary flex-1" bindtap="onSave">{{result.saved ? '已存相册' : '保存到相册'}}</button>
+      </view>
+
+      <view class="text-action" bindtap="onReset">处理另一张</view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="panel panel--sub">
+      <view class="tip-list">
+        <view class="tip-item">白边、拍立得适合发朋友圈；圆角适合做头像或卡片。</view>
+        <view class="tip-item">边框在手机本地合成；仅选图时会做一次内容安全检测。</view>
+      </view>
+    </view>
+  </view>
+</scroll-view>
+
+<ad-unlock-modal
+  id="adUnlockModal"
+  visible="{{adModal.visible}}"
+  loading="{{adModal.loading}}"
+  title="{{adModal.title}}"
+  content="{{adModal.content}}"
+  reward-per-ad="{{adModal.rewardPerAd}}"
+  bind:confirm="onAdUnlockConfirm"
+  bind:cancel="onAdUnlockCancel"
+/>
+
+<canvas type="2d" id="frameCanvas" class="offscreen-canvas"></canvas>

@@ -1,0 +1,213 @@
+<!-- 九宫格切图（纯本机 Canvas，零服务器） -->
+<navigation-bar title="九宫格切图" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <quota-bar
+      remaining="{{quotaState.remaining}}"
+      available="{{quotaState.available}}"
+      loading="{{quotaState.loading}}"
+    ></quota-bar>
+
+    <!-- 1 选择图片 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">1</text>
+        <text class="panel-head__title">选择图片</text>
+        <text class="panel-head__meta readout">{{source ? '已选择' : '未选择'}}</text>
+      </view>
+
+      <view wx:if="{{!source}}" class="frame frame--image picker" bindtap="onChoose">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <view class="picker__inner">
+          <view class="icon icon-camera icon--lg icon--image"></view>
+          <text class="picker__title">选择一张图片</text>
+          <text class="picker__sub readout">JPG / PNG / WEBP</text>
+        </view>
+      </view>
+
+      <block wx:else>
+        <view class="frame frame--image">
+          <view class="frame__corner frame__corner--tl"></view>
+          <view class="frame__corner frame__corner--tr"></view>
+          <view class="frame__corner frame__corner--bl"></view>
+          <view class="frame__corner frame__corner--br"></view>
+          <image class="frame__media media--flow" src="{{source.path}}" mode="widthFix" bindtap="onPreviewSource" />
+        </view>
+        <view class="specs">
+          <view class="spec">
+            <text class="spec__k">尺寸</text>
+            <text class="spec__v readout">{{source.width}} × {{source.height}}</text>
+          </view>
+          <view class="spec">
+            <text class="spec__k">体积</text>
+            <text class="spec__v readout">{{source.sizeText}}</text>
+          </view>
+        </view>
+        <view class="text-action" bindtap="onChoose">重新选择</view>
+      </block>
+    </view>
+
+    <!-- 2 切图设置 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">2</text>
+        <text class="panel-head__title">切图设置</text>
+        <text class="panel-head__meta readout">{{rows}} × {{cols}}</text>
+      </view>
+
+      <view class="field">
+        <text class="field__k">切成几块</text>
+        <view class="grids">
+          <view
+            wx:for="{{grids}}"
+            wx:key="key"
+            class="grids__item {{gridKey === item.key ? 'is-on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onGridTap"
+          >
+            <view class="minigrid minigrid--{{item.key}}">
+              <view wx:for="{{item.cells}}" wx:key="*this" class="minigrid__cell"></view>
+            </view>
+            <text class="grids__label">{{item.label}}</text>
+            <text class="grids__desc readout">{{item.desc}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="field__row">
+          <text class="field__k">先裁成正方形</text>
+          <switch checked="{{square}}" color="#dc3a20" bindchange="onSquareChange" />
+        </view>
+        <text class="field__tip">朋友圈九宫格每格都是正方形，长方形照片建议开启，否则发出去会被二次裁切</text>
+      </view>
+
+      <view class="field">
+        <text class="field__k">输出格式</text>
+        <view class="fmts">
+          <view
+            wx:for="{{outputs}}"
+            wx:key="key"
+            class="fmt {{outputFormat === item.key ? 'is-on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onOutputTap"
+          >
+            <text class="fmt__label readout">{{item.label}}</text>
+            <text class="fmt__desc">{{item.desc}}</text>
+            <view class="fmt__bar"></view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{qualityVisible}}" class="field">
+        <view class="field__row">
+          <text class="field__k">画质</text>
+          <text class="field__v readout">{{quality}}%</text>
+        </view>
+        <slider
+          class="slider"
+          min="{{qualityMin}}"
+          max="100"
+          step="1"
+          value="{{quality}}"
+          activeColor="#dc3a20"
+          block-size="20"
+          bindchanging="onQualityChange"
+          bindchange="onQualityChange"
+        />
+      </view>
+    </view>
+
+    <!-- 3 切图 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">3</text>
+        <text class="panel-head__title">切图</text>
+        <text class="panel-head__meta">{{stageText || '就绪'}}</text>
+      </view>
+
+      <view wx:if="{{cutting}}" class="progress">
+        <view class="progress__bar" style="width: {{percent}}%"></view>
+      </view>
+
+      <button class="btn-primary btn-block" loading="{{cutting}}" disabled="{{cutting}}" bindtap="onCut">
+        {{cutting ? '正在切图…' : '切成 ' + (rows * cols) + ' 块'}}
+      </button>
+    </view>
+
+    <!-- 结果：拼回原图展示，一眼确认顺序对不对 -->
+    <view wx:if="{{result}}" class="panel">
+      <view class="panel-head">
+        <view class="icon icon-check icon--sm icon--image panel-head__icon"></view>
+        <text class="panel-head__title">{{result.gridLabel}}已切好</text>
+        <text class="panel-head__meta readout">{{result.count}} 块 / {{result.dimensionText}}</text>
+      </view>
+
+      <view class="tiles tiles--{{result.cols}}">
+        <view
+          wx:for="{{result.tiles}}"
+          wx:key="index"
+          class="tiles__cell"
+          data-index="{{item.index}}"
+          bindtap="onPreviewTile"
+          bindlongpress="onSaveTile"
+        >
+          <image class="tiles__img" src="{{item.path}}" mode="aspectFill" />
+          <text class="tiles__no readout">{{item.no}}</text>
+        </view>
+      </view>
+      <view class="note note--center">按编号顺序发出去就是一张完整的大图</view>
+
+      <view class="specs">
+        <view class="spec">
+          <text class="spec__k">每块尺寸</text>
+          <text class="spec__v readout">{{result.dimensionText}}</text>
+        </view>
+        <view class="spec">
+          <text class="spec__k">合计体积</text>
+          <text class="spec__v readout">{{result.totalSizeText}}</text>
+        </view>
+        <view class="spec">
+          <text class="spec__k">正方形裁切</text>
+          <text class="spec__v">{{result.square ? '已开启' : '未开启'}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{result.scaled}}" class="note">单块已按平台限制等比缩小</view>
+
+      <button class="btn-primary btn-block" bindtap="onSaveAll" disabled="{{savingText !== ''}}">
+        {{savingText || '全部保存到相册'}}
+      </button>
+      <view class="note note--center">长按任意一块可单独保存</view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="panel panel--sub">
+      <view class="tip-list">
+        <view class="tip-item">切图在你手机本地完成；仅选图时会做一次内容安全检测，检测用图即时删除。</view>
+        <view class="tip-item">发朋友圈九宫格：开启「先裁成正方形」，按 1~9 顺序选中即可。</view>
+      </view>
+    </view>
+  </view>
+</scroll-view>
+
+<!-- 离屏画布：只用于切图 -->
+<canvas type="2d" id="cutCanvas" class="offscreen-canvas"></canvas>
+
+<!-- 广告解锁弹窗（公共组件） -->
+<ad-unlock-modal
+  id="adUnlockModal"
+  visible="{{adModal.visible}}"
+  loading="{{adModal.loading}}"
+  title="{{adModal.title}}"
+  content="{{adModal.content}}"
+  confirm-text="{{adModal.confirmText}}"
+  cancel-text="{{adModal.cancelText}}"
+  tips="{{adModal.tips}}"
+  bind:confirm="onAdUnlockConfirm"
+  bind:cancel="onAdUnlockCancel"
+></ad-unlock-modal>

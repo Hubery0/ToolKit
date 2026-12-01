@@ -1,0 +1,131 @@
+<!-- 我的：次数读数窗 + 补充入口 + 规则说明（影像仪表设计语言） -->
+<navigation-bar title="我的" back="{{false}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <!-- 读数窗：剩余次数是这里的唯一主角 -->
+    <view class="panel">
+      <view class="panel-head">
+        <view class="icon icon-ticket icon--sm icon--signal panel-head__icon"></view>
+        <text class="panel-head__title">今日剩余次数</text>
+        <text class="panel-head__meta readout">{{today}}</text>
+      </view>
+
+      <view class="frame frame--signal quota-window">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+
+        <view class="quota-window__inner">
+          <view class="quota-window__value">
+            <text class="readout">{{quotaState.loading ? '--' : quotaState.remaining}}</text>
+            <text class="unit">次</text>
+          </view>
+
+          <view class="quota-window__cells">
+            <view class="quota-window__cell">
+              <text class="quota-window__cell-k">免费</text>
+              <text class="quota-window__cell-v readout">{{quotaState.free}}</text>
+            </view>
+            <view class="quota-window__cell">
+              <text class="quota-window__cell-k">广告奖励</text>
+              <text class="quota-window__cell-v readout">{{quotaState.bonus}}</text>
+            </view>
+            <view class="quota-window__cell">
+              <text class="quota-window__cell-k">今日已用</text>
+              <text class="quota-window__cell-v readout">{{quotaState.todayUsed}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <button
+        class="btn-primary btn-block watch-btn"
+        loading="{{adModal.loading}}"
+        disabled="{{adModal.loading}}"
+        bindtap="onWatchAd"
+      >
+        <view class="icon icon-play icon--sm icon--ink btn-icon"></view>
+        <text>{{adModal.loading ? '广告播放中…' : '看视频 +' + quotaState.rewardPerAd + ' 次'}}</text>
+      </button>
+
+      <view class="note note--center">
+        今日已看 {{quotaState.adCountToday}} 次{{adUnlimited ? '，观看次数不限' : '，每日最多 ' + quotaState.adMaxPerDay + ' 次'}}
+      </view>
+    </view>
+
+    <!-- 次数规则：这不是序列，所以不编号，只用刻线分行 -->
+    <view class="panel">
+      <view class="panel-head">
+        <view class="icon icon-shield icon--sm icon--utility panel-head__icon"></view>
+        <text class="panel-head__title">次数规则</text>
+      </view>
+      <view class="tip-list">
+        <view class="tip-item">每天赠送 {{dailyFree}} 次免费次数，每天 0 点自动重置。</view>
+        <view class="tip-item">每次使用工具扣 1 次，处理失败不扣次数。</view>
+        <view class="tip-item">完整看完一段激励视频立刻到账 {{rewardPerAd}} 次，观看次数不限。</view>
+        <view class="tip-item">广告中途关闭不发放次数，需要看完。</view>
+        <view class="tip-item">全程免费，没有任何付费项目。</view>
+      </view>
+    </view>
+
+    <!-- 我的工具 -->
+    <view class="panel">
+      <view class="panel-head">
+        <view class="icon icon-toolbox icon--sm icon--etch panel-head__icon"></view>
+        <text class="panel-head__title">我的工具</text>
+      </view>
+      <view class="cell" bindtap="onGoTools" hover-class="cell--hover">
+        <view class="cell__l">
+          <view class="icon icon-toolbox icon--sm icon--image"></view>
+          <text class="cell__k">工具库</text>
+        </view>
+        <view class="cell__r">
+          <text class="cell__v readout">已上线 {{onlineToolCount}} 个</text>
+          <text class="cell__chev">›</text>
+        </view>
+      </view>
+      <view class="cell">
+        <view class="cell__l">
+          <view class="icon icon-sparkle icon--sm icon--document"></view>
+          <text class="cell__k">开发中</text>
+        </view>
+        <view class="cell__r">
+          <text class="cell__v readout">{{comingToolCount}} 个</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 其它 -->
+    <view class="panel">
+      <view class="panel-head">
+        <view class="icon icon-info icon--sm icon--etch panel-head__icon"></view>
+        <text class="panel-head__title">其它</text>
+      </view>
+      <button class="cell" open-type="share" hover-class="cell--hover">
+        <view class="cell__l">
+          <view class="icon icon-share icon--sm icon--image"></view>
+          <text class="cell__k">分享给朋友</text>
+        </view>
+        <text class="cell__chev">›</text>
+      </button>
+      <button class="cell" open-type="feedback" hover-class="cell--hover">
+        <view class="cell__l">
+          <view class="icon icon-chat icon--sm icon--document"></view>
+          <text class="cell__k">意见反馈</text>
+        </view>
+        <text class="cell__chev">›</text>
+      </button>
+      <view class="cell">
+        <view class="cell__l">
+          <view class="icon icon-info icon--sm icon--media"></view>
+          <text class="cell__k">版本</text>
+        </view>
+        <text class="cell__v readout">v{{version}}</text>
+      </view>
+    </view>
+
+    <view class="colophon">图片在你手机本地处理；仅选图时会做一次内容安全检测，检测用图即时删除。</view>
+  </view>
+</scroll-view>

@@ -1,0 +1,267 @@
+<!-- 图片压缩（独立工具页面）—— 影像仪表设计语言 -->
+<navigation-bar title="图片压缩" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <!-- 次数读数（公共组件）：不限次数模式下组件自身不渲染，无需改动 -->
+    <quota-bar
+      remaining="{{quotaState.remaining}}"
+      free="{{quotaState.free}}"
+      bonus="{{quotaState.bonus}}"
+      loading="{{quotaState.loading}}"
+      available="{{quotaState.available}}"
+    />
+
+    <!-- 1. 选择图片 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">1</text>
+        <text class="panel-head__title">选择图片</text>
+        <text class="panel-head__meta">{{source ? '已选择' : '未选择'}}</text>
+      </view>
+
+      <view wx:if="{{!source}}" class="frame frame--image picker" bindtap="onChooseImage" hover-class="picker--hover">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <view class="picker__inner">
+          <view class="icon icon-camera icon--xl icon--image"></view>
+          <view class="picker__text">选择一张图片</view>
+          <view class="picker__hint readout">JPG / PNG / WEBP</view>
+        </view>
+      </view>
+
+      <block wx:else>
+        <view class="frame frame--image">
+          <view class="frame__corner frame__corner--tl"></view>
+          <view class="frame__corner frame__corner--tr"></view>
+          <view class="frame__corner frame__corner--bl"></view>
+          <view class="frame__corner frame__corner--br"></view>
+          <image
+            class="frame__media media--fit"
+            src="{{source.path}}"
+            mode="aspectFit"
+            bindtap="onPreviewSource"
+          />
+        </view>
+
+        <view class="specs">
+          <view class="spec">
+            <text class="spec__k">文件</text>
+            <text class="spec__v ellipsis">{{source.name}}</text>
+          </view>
+          <view class="spec">
+            <text class="spec__k">尺寸</text>
+            <text class="spec__v readout">{{source.width}} × {{source.height}}</text>
+          </view>
+          <view class="spec">
+            <text class="spec__k">体积</text>
+            <text class="spec__v readout">{{source.sizeText}}</text>
+          </view>
+        </view>
+
+        <view class="text-action" bindtap="onChooseImage">重新选择</view>
+      </block>
+    </view>
+
+    <!-- 2. 压缩设置 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">2</text>
+        <text class="panel-head__title">压缩设置</text>
+        <text class="panel-head__meta">{{modeLabel}}</text>
+      </view>
+
+      <view class="fmts">
+        <view
+          wx:for="{{modes}}"
+          wx:key="key"
+          class="fmt {{mode === item.key ? 'is-on' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onSelectMode"
+        >
+          <text class="fmt__label">{{item.label}}</text>
+          <text class="fmt__desc">{{item.desc}}</text>
+          <view class="fmt__bar"></view>
+        </view>
+      </view>
+
+      <!-- 智能压缩：只读说明 -->
+      <view wx:if="{{mode === 'smart'}}" class="note note--block">
+        长边超过 {{smartSide}}px 的图片会等比缩小，并以 {{smartQuality}}% 画质输出。发朋友圈、发群聊选这个就够。
+      </view>
+
+      <!-- 画质优先 -->
+      <view wx:if="{{mode === 'quality'}}" class="opt">
+        <view class="opt__head">
+          <text class="opt__k">压缩质量</text>
+          <text class="opt__v readout">{{qualityPercent}}%</text>
+        </view>
+        <slider
+          class="opt__slider"
+          min="{{qualityMin}}"
+          max="{{qualityMax}}"
+          step="1"
+          value="{{qualityPercent}}"
+          activeColor="#F2B01E"
+          backgroundColor="#D3D8E0"
+          block-color="#14171C"
+          block-size="18"
+          bindchanging="onQualityChanging"
+          bindchange="onQualityChange"
+        />
+        <view class="note">60% ~ 85% 通常肉眼几乎无差别</view>
+      </view>
+
+      <!-- 目标体积 -->
+      <view wx:if="{{mode === 'target'}}" class="opt">
+        <view class="opt__head">
+          <text class="opt__k">目标体积</text>
+          <view class="tgt__input-wrap">
+            <input
+              class="tgt__input readout"
+              type="number"
+              value="{{targetKB}}"
+              bindinput="onTargetInput"
+              bindblur="onTargetBlur"
+            />
+            <text class="unit">KB</text>
+          </view>
+        </view>
+        <view class="tgt__presets">
+          <view
+            wx:for="{{presets}}"
+            wx:key="*this"
+            class="tgt__preset readout {{targetKB === item ? 'is-on' : ''}}"
+            data-kb="{{item}}"
+            bindtap="onSelectPreset"
+          >
+            {{item}}KB
+          </view>
+        </view>
+        <view class="note">JPG 自动调画质逼近目标；PNG 无损，只能靠缩小尺寸逼近</view>
+      </view>
+
+      <!-- 输出格式 -->
+      <view class="opt">
+        <view class="opt__k">输出格式</view>
+        <view class="seg">
+          <view
+            wx:for="{{outputFormats}}"
+            wx:key="key"
+            class="seg__item {{outputFormat === item.key ? 'is-on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onSelectOutputFormat"
+          >
+            {{item.label}}
+          </view>
+        </view>
+        <view class="note">{{outputFormat === 'jpg' ? '统一转 JPG，透明区域填白，体积最小' : 'PNG 保持 PNG，其余格式统一输出 JPG'}}</view>
+      </view>
+    </view>
+
+    <!-- 3. 压缩 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">3</text>
+        <text class="panel-head__title">压缩</text>
+        <text class="panel-head__meta">{{running ? stageText : '就绪'}}</text>
+      </view>
+
+      <view wx:if="{{running}}" class="ruler progress">
+        <view class="ruler__fill" style="width: {{percent}}%"></view>
+      </view>
+
+      <button class="btn-primary btn-block" disabled="{{!source || running}}" bindtap="onCompress">
+        {{running ? '压缩中 ' + percent + '%' : '开始压缩'}}
+      </button>
+
+    </view>
+
+    <!-- 压缩结果 -->
+    <view wx:if="{{result}}" class="panel">
+      <view class="panel-head">
+        <view class="icon icon-check icon--sm icon--image panel-head__icon"></view>
+        <text class="panel-head__title">压缩结果</text>
+        <text class="panel-head__meta readout">{{result.formatLabel}} / {{result.qualityText}}</text>
+      </view>
+
+      <view class="frame frame--image">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <image class="frame__media media--flow" src="{{result.path}}" mode="widthFix" bindtap="onPreviewResult" />
+      </view>
+
+      <view class="readout-bar">
+        <view class="readout-bar__pair">
+          <view class="readout-bar__side">
+            <view class="readout-bar__label">压缩前</view>
+            <view class="readout-bar__value readout">{{result.sizeTextOld}}</view>
+          </view>
+          <view class="readout-bar__side readout-bar__side--right">
+            <view class="readout-bar__label">压缩后</view>
+            <view class="readout-bar__value readout-bar__value--signal readout">{{result.sizeText}}</view>
+          </view>
+        </view>
+        <view class="ruler">
+          <view class="ruler__fill" style="width: {{result.rulerPercent}}%"></view>
+        </view>
+        <view class="readout-bar__delta {{result.larger ? 'readout-bar__delta--warn' : 'readout-bar__delta--good'}}">
+          {{result.larger ? '体积没有变小' : '省下 ' + result.savedText + '，减少 ' + result.savedPercent + '%'}}
+        </view>
+      </view>
+
+      <view class="specs">
+        <view class="spec">
+          <text class="spec__k">输出尺寸</text>
+          <text class="spec__v readout">{{result.dimensionText}}</text>
+        </view>
+        <view class="spec">
+          <text class="spec__k">原始尺寸</text>
+          <text class="spec__v readout">{{result.dimensionTextOld}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{result.qualityIgnored}}" class="note">PNG 是无损格式，画质参数不生效，本次靠尺寸压缩</view>
+      <view wx:if="{{result.mode === 'target' && !result.reachedTarget}}" class="note">
+        已尽可能压缩（试了 {{result.rounds}} 次），没能压到 {{result.targetKB}}KB 以内
+      </view>
+      <view wx:if="{{result.larger}}" class="note">原图可能已被优化过，试试「目标体积」模式或改成输出 JPG</view>
+
+      <view class="actions">
+        <button class="btn-quiet flex-1" bindtap="onPreviewResult">预览</button>
+        <button class="btn-primary flex-1" bindtap="onSaveToAlbum">
+          {{result.saved ? '已存相册' : '保存到相册'}}
+        </button>
+      </view>
+
+      <view class="text-action" bindtap="onReset">继续压缩其他图片</view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="panel panel--sub">
+      <view class="tip-list">
+        <view class="tip-item">压缩在你手机本地完成；仅选图时会做一次内容安全检测，检测用图即时删除。</view>
+        <view class="tip-item">JPG 适合照片和截图；PNG 适合需要透明背景或无损画质的图片。</view>
+      </view>
+    </view>
+  </view>
+</scroll-view>
+
+<!-- 广告解锁弹窗（公共组件） -->
+<ad-unlock-modal
+  id="adUnlockModal"
+  visible="{{adModal.visible}}"
+  loading="{{adModal.loading}}"
+  title="{{adModal.title}}"
+  content="{{adModal.content}}"
+  reward-per-ad="{{adModal.rewardPerAd}}"
+  bind:confirm="onAdUnlockConfirm"
+  bind:cancel="onAdUnlockCancel"
+/>
+
+<!-- 压缩用画布（离屏放置，不参与页面布局） -->
+<canvas type="2d" id="compressCanvas" class="offscreen-canvas"></canvas>

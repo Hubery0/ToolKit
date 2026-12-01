@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden}svg{display:block}</style></head>
+<body>
+<!-- 方案 A：工具箱（红底白箱）—— 最直白，一眼看懂"工具" -->
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgA" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#f0603f"/>
+      <stop offset="1" stop-color="#c02a10"/>
+    </linearGradient>
+  </defs>
+  <!-- 满幅底色：不烤圆角，交给微信自己裁 -->
+  <rect width="512" height="512" fill="url(#bgA)"/>
+
+  <!-- 提手（半环，压住箱体上沿） -->
+  <path d="M184 212c0-36 32-62 72-62s72 26 72 62" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round"/>
+  <!-- 箱体 -->
+  <rect x="112" y="206" width="288" height="180" rx="26" fill="#ffffff"/>
+  <!-- 箱盖分缝（用底色画，形成一条负形线） -->
+  <rect x="112" y="268" width="288" height="13" fill="#cd3214"/>
+  <!-- 搭扣 -->
+  <rect x="236" y="250" width="40" height="50" rx="9" fill="#cd3214"/>
+</svg>
+</body></html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; background: #f4f5f7; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #14171c;
+    padding: 34px 38px 40px;
+    width: 1000px;
+    box-sizing: border-box;
+  }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: 0.5px; }
+  .sub { font-size: 14px; color: #6e7683; margin-bottom: 26px; }
+  .card {
+    display: flex; align-items: center; gap: 30px;
+    background: #fff; border-radius: 18px; padding: 22px 26px; margin-bottom: 16px;
+  }
+  .name { width: 250px; flex: none; }
+  .name__title { font-size: 19px; font-weight: 700; display: block; margin-bottom: 6px; }
+  .name__desc { font-size: 13px; color: #6e7683; line-height: 1.7; display: block; }
+  .sizes { display: flex; align-items: flex-end; gap: 26px; flex: 1; }
+  .size { text-align: center; }
+  .size img { display: block; }
+  .size em { font-size: 11px; color: #8a929e; font-style: normal; display: block; margin-top: 7px; }
+  .round img { border-radius: 50%; }
+  .sq img { border-radius: 22%; }
+  /* 深色底那一组用来检查深色模式下的对比 */
+  .dark { background: #1c1f26; }
+  .dark .name__title, .dark .name__desc { color: #e9ecf1; }
+  .dark .size em { color: #98a1ad; }
+  .foot { font-size: 13px; color: #6e7683; line-height: 1.9; margin-top: 24px; }
+  .foot b { color: #14171c; }
+</style>
+</head>
+<body>
+  <h1>工具百宝囊 · 小程序头像方案</h1>
+  <div class="sub">
+    微信头像要求：正方形、建议 144×144、≤2MB。展示时会被裁成圆角方形或圆形，
+    所以图是满幅正方形（不自己烤圆角）。下面同时给出 40px 下的实际观感 —— 小尺寸能不能看清才是关键。
+  </div>
+
+  <div class="card">
+    <div class="name">
+      <span class="name__title">方案 A · 工具箱</span>
+      <span class="name__desc">红底白箱 + 搭扣。最直白：一眼看出是"工具"，<br>和「工具百宝囊」的名字对得上。红色用的是应用里的品牌信号色。</span>
+    </div>
+    <div class="sizes">
+      <div class="size sq"><img src="a-toolbox-512.png" width="144" height="144"><em>144 圆角方</em></div>
+      <div class="size round"><img src="a-toolbox-512.png" width="144" height="144"><em>144 圆形裁切</em></div>
+      <div class="size sq"><img src="a-toolbox-512.png" width="64" height="64"><em>64 列表</em></div>
+      <div class="size round"><img src="a-toolbox-512.png" width="40" height="40"><em>40 圆形</em></div>
+      <div class="size sq"><img src="a-toolbox-512.png" width="32" height="32"><em>32 极小</em></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="name">
+      <span class="name__title">方案 B · 四宫格</span>
+      <span class="name__desc">红底 + 四块圆角方格，右下角暖黄提亮。<br>抽象表达"一整套工具"，呼应首页的彩色工具卡片。</span>
+    </div>
+    <div class="sizes">
+      <div class="size sq"><img src="b-grid-512.png" width="144" height="144"><em>144 圆角方</em></div>
+      <div class="size round"><img src="b-grid-512.png" width="144" height="144"><em>144 圆形裁切</em></div>
+      <div class="size sq"><img src="b-grid-512.png" width="64" height="64"><em>64 列表</em></div>
+      <div class="size round"><img src="b-grid-512.png" width="40" height="40"><em>40 圆形</em></div>
+      <div class="size sq"><img src="b-grid-512.png" width="32" height="32"><em>32 极小</em></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="name">
+      <span class="name__title">方案 C · 深底彩色四宫格</span>
+      <span class="name__desc">深墨底 + 应用里的四组专属色（蓝 / 青 / 暖黄 / 信号红）。<br>小尺寸下对比最强，也最有设计感。</span>
+    </div>
+    <div class="sizes">
+      <div class="size sq"><img src="c-ink-grid-512.png" width="144" height="144"><em>144 圆角方</em></div>
+      <div class="size round"><img src="c-ink-grid-512.png" width="144" height="144"><em>144 圆形裁切</em></div>
+      <div class="size sq"><img src="c-ink-grid-512.png" width="64" height="64"><em>64 列表</em></div>
+      <div class="size round"><img src="c-ink-grid-512.png" width="40" height="40"><em>40 圆形</em></div>
+      <div class="size sq"><img src="c-ink-grid-512.png" width="32" height="32"><em>32 极小</em></div>
+    </div>
+  </div>
+
+  <div class="card dark">
+    <div class="name">
+      <span class="name__title">深色模式下的观感</span>
+      <span class="name__desc">微信列表在深色模式下会把头像放在深底上，<br>这里检查三种方案在深色背景里是否还站得住。</span>
+    </div>
+    <div class="sizes">
+      <div class="size round"><img src="a-toolbox-512.png" width="72" height="72"><em>A</em></div>
+      <div class="size round"><img src="b-grid-512.png" width="72" height="72"><em>B</em></div>
+      <div class="size round"><img src="c-ink-grid-512.png" width="72" height="72"><em>C</em></div>
+      <div class="size sq"><img src="a-toolbox-512.png" width="48" height="48"><em>A 小</em></div>
+      <div class="size sq"><img src="b-grid-512.png" width="48" height="48"><em>B 小</em></div>
+      <div class="size sq"><img src="c-ink-grid-512.png" width="48" height="48"><em>C 小</em></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <b>我的建议：A（工具箱）</b> —— 用户在小程序列表里扫一眼就能明白这是什么工具，而 B / C 的四宫格更像"应用集合"，
+    含义偏抽象。如果你更想要年轻、彩色的调性，选 C；B 是两者之间的稳妥选择。
+  </div>
+</body>
+</html>

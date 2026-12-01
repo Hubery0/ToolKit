@@ -1,0 +1,40 @@
+<!-- 更多图片工具 -->
+<navigation-bar title="图片工具" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <view class="intro">
+      <view class="intro__title">全部图片工具</view>
+      <view class="intro__desc">共 {{count}} 个 · 首页展示其中 {{basicCount}} 个基础工具</view>
+    </view>
+
+    <view class="cards">
+      <view
+        wx:for="{{tools}}"
+        wx:key="id"
+        class="card"
+        hover-class="card--hover"
+        data-id="{{item.id}}"
+        bindtap="onToolTap"
+      >
+        <view class="card__inner">
+          <view class="card__top">
+            <view class="tile tile--{{item.tintKey}}">
+              <view class="icon icon-{{item.icon}} icon--lg"></view>
+            </view>
+            <view wx:if="{{item.showInAll !== false}}" class="card__badge">基础</view>
+          </view>
+          <view class="card__name">{{item.name}}</view>
+          <view class="card__desc">{{item.desc}}</view>
+          <view wx:if="{{item.tagLine}}" class="card__tags readout">{{item.tagLine}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="panel panel--sub">
+      <view class="tip-list">
+        <view class="tip-item">所有图片工具都在手机本地处理；仅选图时做一次内容安全检测，检测用图即时删除。</view>
+      </view>
+    </view>
+  </view>
+</scroll-view>

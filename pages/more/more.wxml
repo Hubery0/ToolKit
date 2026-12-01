@@ -1,0 +1,133 @@
+<!-- 我的（设置与使用说明）：当前不是 Tab，所以带返回按钮 -->
+<navigation-bar title="我的" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <!-- 使用说明 -->
+    <view class="panel">
+      <view class="panel-head">
+        <view class="icon icon-shield icon--sm icon--utility panel-head__icon"></view>
+        <text class="panel-head__title">使用说明</text>
+      </view>
+      <view class="tip-list">
+        <view class="tip-item">所有工具都能直接用，没有次数限制，也没有需要开通的项目。</view>
+        <view class="tip-item">图片在你手机本地处理；仅选图时会做一次内容安全检测，检测用图即时删除、不会留存。</view>
+        <view class="tip-item">不需要注册登录，也不收集任何个人信息。</view>
+      </view>
+    </view>
+
+    <!-- 工具情况 -->
+    <view class="panel">
+      <view class="panel-head">
+        <view class="icon icon-toolbox icon--sm icon--etch panel-head__icon"></view>
+        <text class="panel-head__title">工具情况</text>
+      </view>
+      <view class="cell" bindtap="onGoTools" hover-class="cell--hover">
+        <view class="cell__l">
+          <view class="icon icon-toolbox icon--sm icon--image"></view>
+          <text class="cell__k">工具库</text>
+        </view>
+        <view class="cell__r">
+          <text class="cell__v readout">已上线 {{onlineToolCount}} 个</text>
+          <text class="cell__chev">›</text>
+        </view>
+      </view>
+
+      <view class="cell" bindtap="onGoDiscover" hover-class="cell--hover">
+        <view class="cell__l">
+          <view class="icon icon-compass icon--sm icon--image"></view>
+          <text class="cell__k">工具清单</text>
+        </view>
+        <view class="cell__r">
+          <text class="cell__v readout">全部功能</text>
+          <text class="cell__chev">›</text>
+        </view>
+      </view>
+
+      <view class="cell">
+        <view class="cell__l">
+          <view class="icon icon-shield icon--sm icon--utility"></view>
+          <text class="cell__k">需要后端的工具</text>
+        </view>
+        <view class="cell__r">
+          <text class="cell__v readout">{{backendToolCount === 0 ? '0 个（当前不上）' : backendToolCount + ' 个'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 云环境：部署自检（仅开发版显示，正式版用户看不到技术信息） -->
+    <view wx:if="{{isDevelop}}" class="panel">
+      <view class="panel-head">
+        <view class="icon icon-cloud icon--sm icon--etch panel-head__icon"></view>
+        <text class="panel-head__title">云环境</text>
+        <text class="panel-head__meta readout">{{cloudConfigured ? '已配置' : '未配置'}}</text>
+      </view>
+
+      <view class="cell" bindtap="onCloudCheck" hover-class="cell--hover">
+        <view class="cell__l">
+          <view class="icon icon-shield icon--sm icon--{{cloudConfigured ? 'utility' : 'signal'}}"></view>
+          <text class="cell__k">运行云环境自检</text>
+        </view>
+        <view class="cell__r">
+          <text class="cell__v readout">{{cloudEnvVersion}}</text>
+          <text class="cell__chev">›</text>
+        </view>
+      </view>
+
+      <view class="cell">
+        <view class="cell__l">
+          <view class="icon icon-cloud icon--sm icon--image"></view>
+          <text class="cell__k">环境 ID</text>
+        </view>
+        <text class="cell__v readout ellipsis">{{cloudEnvId}}</text>
+      </view>
+
+      <!-- 提审前自检：只在开发版/体验版显示，正式版用户看不到 -->
+      <view wx:if="{{isDev}}" class="cell" bindtap="onSecCheck" hover-class="cell--hover">
+        <view class="cell__l">
+          <view class="icon icon-shield icon--sm icon--signal"></view>
+          <text class="cell__k">内容安全自检</text>
+        </view>
+        <view class="cell__r">
+          <text class="cell__v readout">提审前必做</text>
+          <text class="cell__chev">›</text>
+        </view>
+      </view>
+
+      <view wx:if="{{!cloudConfigured && isDev}}" class="note">
+        云环境未配置（仅开发版提示）。上线前请按 docs/DEPLOY_CLOUD.md 填好环境 ID 并部署 quota 云函数。
+      </view>
+    </view>
+
+    <!-- 关于 -->
+    <view class="panel">
+      <view class="panel-head">
+        <view class="icon icon-info icon--sm icon--etch panel-head__icon"></view>
+        <text class="panel-head__title">关于</text>
+      </view>
+      <button class="cell" open-type="share" hover-class="cell--hover">
+        <view class="cell__l">
+          <view class="icon icon-share icon--sm icon--image"></view>
+          <text class="cell__k">分享给朋友</text>
+        </view>
+        <text class="cell__chev">›</text>
+      </button>
+      <button class="cell" open-type="feedback" hover-class="cell--hover">
+        <view class="cell__l">
+          <view class="icon icon-chat icon--sm icon--document"></view>
+          <text class="cell__k">意见反馈</text>
+        </view>
+        <text class="cell__chev">›</text>
+      </button>
+      <view class="cell">
+        <view class="cell__l">
+          <view class="icon icon-info icon--sm icon--media"></view>
+          <text class="cell__k">版本</text>
+        </view>
+        <text class="cell__v readout">v{{version}}</text>
+      </view>
+    </view>
+
+    <view class="colophon">图片在你手机本地处理；仅选图时会做一次内容安全检测，检测用图即时删除。</view>
+  </view>
+</scroll-view>

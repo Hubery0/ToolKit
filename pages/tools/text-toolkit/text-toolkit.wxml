@@ -1,0 +1,201 @@
+<!-- 文本工具箱：JSON / 时间戳 / Base64 / URL / 统计 -->
+<navigation-bar title="文本工具箱" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <view class="seg tabs">
+      <view class="seg__item {{tab === 'json' ? 'is-on' : ''}}" data-tab="json" bindtap="onTabTap">JSON</view>
+      <view class="seg__item {{tab === 'ts' ? 'is-on' : ''}}" data-tab="ts" bindtap="onTabTap">时间戳</view>
+      <view class="seg__item {{tab === 'b64' ? 'is-on' : ''}}" data-tab="b64" bindtap="onTabTap">Base64</view>
+      <view class="seg__item {{tab === 'url' ? 'is-on' : ''}}" data-tab="url" bindtap="onTabTap">URL</view>
+      <view class="seg__item {{tab === 'stats' ? 'is-on' : ''}}" data-tab="stats" bindtap="onTabTap">统计</view>
+    </view>
+
+    <!-- ==================== JSON ==================== -->
+    <block wx:if="{{tab === 'json'}}">
+      <view class="panel">
+        <view class="panel-head">
+          <text class="panel-head__title">JSON 输入</text>
+          <text class="panel-head__meta">格式化 / 压缩</text>
+        </view>
+        <textarea
+          class="ta"
+          value="{{jsonInput}}"
+          placeholder='粘贴 JSON，例如 {"name":"tool","ok":true}'
+          placeholder-class="ta__ph"
+          maxlength="-1"
+          bindinput="onJsonInput"
+        ></textarea>
+        <view class="toolbar">
+          <button class="btn-mini" bindtap="onJsonFormat">格式化</button>
+          <button class="btn-mini" bindtap="onJsonMinify">压缩</button>
+          <button class="btn-mini" bindtap="onJsonClear">清空</button>
+        </view>
+        <view wx:if="{{jsonError}}" class="err">{{jsonError}}</view>
+      </view>
+
+      <view wx:if="{{jsonOutput}}" class="panel">
+        <view class="panel-head">
+          <text class="panel-head__title">结果</text>
+          <text class="copy" bindtap="onCopyJson">复制</text>
+        </view>
+        <text class="result-box mono">{{jsonOutput}}</text>
+      </view>
+    </block>
+
+    <!-- ==================== 时间戳 ==================== -->
+    <block wx:if="{{tab === 'ts'}}">
+      <view class="panel">
+        <view class="panel-head">
+          <text class="panel-head__title">时间戳 → 日期</text>
+          <text class="panel-head__meta">按手机本地时区</text>
+        </view>
+        <input
+          class="line-input readout"
+          type="number"
+          value="{{tsInput}}"
+          placeholder="例如 1735689600"
+          placeholder-class="ta__ph"
+          bindinput="onTsInput"
+        />
+        <view class="seg seg--mini">
+          <view class="seg__item {{tsUnit === 's' ? 'is-on' : ''}}" data-unit="s" bindtap="onTsUnitTap">秒</view>
+          <view class="seg__item {{tsUnit === 'ms' ? 'is-on' : ''}}" data-unit="ms" bindtap="onTsUnitTap">毫秒</view>
+        </view>
+        <view class="toolbar">
+          <button class="btn-mini" bindtap="onTsConvert">转换</button>
+          <button class="btn-mini" bindtap="onTsNow">当前时间</button>
+        </view>
+        <view wx:if="{{tsError}}" class="err">{{tsError}}</view>
+
+        <view wx:if="{{tsResult}}" class="specs result-specs">
+          <view class="spec"><text class="spec__k">本地时间</text><text class="spec__v readout">{{tsResult.local}}</text></view>
+          <view class="spec"><text class="spec__k">星期</text><text class="spec__v">{{tsResult.weekday}}</text></view>
+          <view class="spec"><text class="spec__k">UTC</text><text class="spec__v readout">{{tsResult.iso}}</text></view>
+          <view class="spec"><text class="spec__k">相对现在</text><text class="spec__v">{{tsResult.relative}}</text></view>
+          <view class="spec"><text class="spec__k">秒 / 毫秒</text><text class="spec__v readout">{{tsResult.seconds}} / {{tsResult.ms}}</text></view>
+        </view>
+        <view wx:if="{{tsResult}}" class="copy copy--block" bindtap="onCopyTimestamp">复制时间戳</view>
+      </view>
+
+      <view class="panel">
+        <view class="panel-head">
+          <text class="panel-head__title">日期 → 时间戳</text>
+          <text class="panel-head__meta">YYYY-MM-DD HH:mm:ss</text>
+        </view>
+        <input
+          class="line-input"
+          value="{{dateInput}}"
+          placeholder="2025-01-01 12:00:00"
+          placeholder-class="ta__ph"
+          bindinput="onDateInput"
+        />
+        <view class="toolbar">
+          <button class="btn-mini" bindtap="onDateToTs">转换</button>
+        </view>
+        <view wx:if="{{dateError}}" class="err">{{dateError}}</view>
+
+        <view wx:if="{{dateResult}}" class="specs result-specs">
+          <view class="spec"><text class="spec__k">秒级时间戳</text><text class="spec__v readout">{{dateResult.seconds}}</text></view>
+          <view class="spec"><text class="spec__k">毫秒时间戳</text><text class="spec__v readout">{{dateResult.ms}}</text></view>
+        </view>
+        <view wx:if="{{dateResult}}" class="copy copy--block" bindtap="onCopyDateTs">复制时间戳</view>
+      </view>
+    </block>
+
+    <!-- ==================== Base64 ==================== -->
+    <block wx:if="{{tab === 'b64'}}">
+      <view class="panel">
+        <view class="panel-head">
+          <text class="panel-head__title">Base64</text>
+          <text class="panel-head__meta">支持中文 / Emoji</text>
+        </view>
+        <textarea
+          class="ta"
+          value="{{b64Input}}"
+          placeholder="输入要编码的文字，或粘贴 Base64 解码"
+          placeholder-class="ta__ph"
+          maxlength="-1"
+          bindinput="onB64Input"
+        ></textarea>
+        <view class="toolbar">
+          <button class="btn-mini" bindtap="onB64Encode">编码</button>
+          <button class="btn-mini" bindtap="onB64Decode">解码</button>
+          <button class="btn-mini" bindtap="onB64Clear">清空</button>
+        </view>
+        <view wx:if="{{b64Error}}" class="err">{{b64Error}}</view>
+      </view>
+
+      <view wx:if="{{b64Output}}" class="panel">
+        <view class="panel-head">
+          <text class="panel-head__title">结果</text>
+          <text class="copy" bindtap="onCopyB64">复制</text>
+        </view>
+        <text class="result-box mono">{{b64Output}}</text>
+      </view>
+    </block>
+
+    <!-- ==================== URL ==================== -->
+    <block wx:if="{{tab === 'url'}}">
+      <view class="panel">
+        <view class="panel-head">
+          <text class="panel-head__title">URL 编解码</text>
+          <text class="panel-head__meta">encodeURIComponent</text>
+        </view>
+        <textarea
+          class="ta"
+          value="{{urlInput}}"
+          placeholder="输入文字或带 % 的编码内容"
+          placeholder-class="ta__ph"
+          maxlength="-1"
+          bindinput="onUrlInput"
+        ></textarea>
+        <view class="toolbar">
+          <button class="btn-mini" bindtap="onUrlEncode">编码</button>
+          <button class="btn-mini" bindtap="onUrlDecode">解码</button>
+          <button class="btn-mini" bindtap="onUrlClear">清空</button>
+        </view>
+        <view wx:if="{{urlError}}" class="err">{{urlError}}</view>
+      </view>
+
+      <view wx:if="{{urlOutput}}" class="panel">
+        <view class="panel-head">
+          <text class="panel-head__title">结果</text>
+          <text class="copy" bindtap="onCopyUrl">复制</text>
+        </view>
+        <text class="result-box mono">{{urlOutput}}</text>
+      </view>
+    </block>
+
+    <!-- ==================== 统计 ==================== -->
+    <block wx:if="{{tab === 'stats'}}">
+      <view class="panel">
+        <view class="panel-head">
+          <text class="panel-head__title">文本统计</text>
+          <text class="copy" bindtap="onStatsClear">清空</text>
+        </view>
+        <textarea
+          class="ta ta--tall"
+          value="{{statsInput}}"
+          placeholder="粘贴或输入文本，实时统计"
+          placeholder-class="ta__ph"
+          maxlength="-1"
+          bindinput="onStatsInput"
+        ></textarea>
+        <view class="stat-grid">
+          <view wx:for="{{statsRows}}" wx:key="k" class="stat-cell">
+            <text class="stat-cell__v readout">{{item.v}}</text>
+            <text class="stat-cell__k">{{item.k}}</text>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view class="panel panel--sub">
+      <view class="tip-list">
+        <view class="tip-item">所有转换在手机本地完成，内容不会上传。</view>
+        <view class="tip-item">时间戳按手机本地时区显示；Base64 使用 UTF-8，中文不会乱码。</view>
+      </view>
+    </view>
+  </view>
+</scroll-view>

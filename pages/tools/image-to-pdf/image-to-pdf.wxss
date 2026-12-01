@@ -1,0 +1,127 @@
+/**image-to-pdf.wxss —— 图片转 PDF（单工具业务样式） */
+@import "../../../assets/tool-common.wxss";
+
+/* ============================ 已选图片列表 ============================ */
+.pdf-list {
+  margin-top: 4rpx;
+}
+
+.pdf-item {
+  display: flex;
+  align-items: center;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid var(--c-rule);
+}
+
+.pdf-item:last-child {
+  border-bottom: 0;
+}
+
+.pdf-item__no {
+  flex: none;
+  width: 40rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+.pdf-item__thumb {
+  flex: none;
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: var(--radius-s);
+  background: var(--c-panel-sub);
+}
+
+.pdf-item__meta {
+  flex: 1;
+  min-width: 0;
+  margin-left: 18rpx;
+}
+
+.pdf-item__name {
+  font-size: var(--fs-sub);
+  color: var(--c-ink);
+}
+
+.pdf-item__sub {
+  margin-top: 6rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================ 排序 / 删除 ============================ */
+.pdf-item__ops {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.pdf-op {
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 54rpx;
+  margin-left: 10rpx;
+  text-align: center;
+  border: 1rpx solid var(--c-rule-strong);
+  border-radius: 6rpx;
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+}
+
+.pdf-op--off {
+  opacity: 0.3;
+}
+
+.pdf-op--del {
+  color: var(--c-signal-ink);
+}
+
+/* ============================ 继续添加 ============================ */
+.pdf-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 22rpx;
+  padding: 20rpx 0;
+  border: 1rpx dashed var(--c-rule-strong);
+  border-radius: var(--radius-s);
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+}
+
+.pdf-add text {
+  margin-left: 10rpx;
+}
+
+/* ============================ 结果文件 ============================ */
+.pdf-file {
+  display: flex;
+  align-items: center;
+  padding: 22rpx;
+  background: var(--c-panel-sub);
+  border-radius: var(--radius);
+}
+
+.pdf-file__meta {
+  flex: 1;
+  min-width: 0;
+  margin-left: 18rpx;
+}
+
+.pdf-file__name {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--c-ink);
+}
+
+.pdf-file__sub {
+  margin-top: 6rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}

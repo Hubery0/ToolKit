@@ -1,0 +1,269 @@
+<!-- 图片加水印（纯本机 Canvas，零服务器） -->
+<navigation-bar title="图片加水印" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <quota-bar
+      remaining="{{quotaState.remaining}}"
+      available="{{quotaState.available}}"
+      loading="{{quotaState.loading}}"
+    ></quota-bar>
+
+    <!-- 1 选择图片 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">1</text>
+        <text class="panel-head__title">选择图片</text>
+        <text class="panel-head__meta readout">{{source ? '已选择' : '未选择'}}</text>
+      </view>
+
+      <view wx:if="{{!source}}" class="frame frame--image picker" bindtap="onChoose">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <view class="picker__inner">
+          <view class="icon icon-camera icon--lg icon--image"></view>
+          <text class="picker__title">选择一张图片</text>
+          <text class="picker__sub readout">JPG / PNG / WEBP</text>
+        </view>
+      </view>
+
+      <block wx:else>
+        <view class="frame frame--image">
+          <view class="frame__corner frame__corner--tl"></view>
+          <view class="frame__corner frame__corner--tr"></view>
+          <view class="frame__corner frame__corner--bl"></view>
+          <view class="frame__corner frame__corner--br"></view>
+          <image class="frame__media media--flow" src="{{source.path}}" mode="widthFix" bindtap="onPreviewSource" />
+        </view>
+        <view class="specs">
+          <view class="spec">
+            <text class="spec__k">尺寸</text>
+            <text class="spec__v readout">{{source.width}} × {{source.height}}</text>
+          </view>
+          <view class="spec">
+            <text class="spec__k">体积</text>
+            <text class="spec__v readout">{{source.sizeText}}</text>
+          </view>
+        </view>
+        <view class="text-action" bindtap="onChoose">重新选择</view>
+      </block>
+    </view>
+
+    <!-- 2 水印设置 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">2</text>
+        <text class="panel-head__title">水印设置</text>
+        <text class="panel-head__meta readout">{{tile ? '平铺' : positionLabel}}</text>
+      </view>
+
+      <view class="field">
+        <text class="field__k">水印文字</text>
+        <input
+          class="field__input"
+          value="{{text}}"
+          maxlength="{{maxTextLength}}"
+          placeholder="例如：仅供办理XX业务使用"
+          placeholder-class="field__ph"
+          confirm-type="done"
+          bindinput="onTextInput"
+        />
+      </view>
+
+      <view class="field">
+        <view class="field__row">
+          <text class="field__k">字号</text>
+          <text class="field__v readout">{{sizePercent}}%</text>
+        </view>
+        <slider
+          class="slider"
+          min="{{sizeMin}}"
+          max="{{sizeMax}}"
+          step="{{sizeStep}}"
+          value="{{sizePercent}}"
+          activeColor="#dc3a20"
+          block-size="20"
+          bindchanging="onSizeChange"
+          bindchange="onSizeChange"
+        />
+        <text class="field__tip">相对图片短边的比例，大小图观感一致</text>
+      </view>
+
+      <view class="field">
+        <view class="field__row">
+          <text class="field__k">透明度</text>
+          <text class="field__v readout">{{opacity}}%</text>
+        </view>
+        <slider
+          class="slider"
+          min="{{opacityMin}}"
+          max="{{opacityMax}}"
+          step="{{opacityStep}}"
+          value="{{opacity}}"
+          activeColor="#dc3a20"
+          block-size="20"
+          bindchanging="onOpacityChange"
+          bindchange="onOpacityChange"
+        />
+      </view>
+
+      <view class="field">
+        <text class="field__k">颜色</text>
+        <view class="swatches">
+          <view
+            wx:for="{{colors}}"
+            wx:key="key"
+            class="swatch {{colorKey === item.key ? 'is-on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onColorTap"
+          >
+            <view class="swatch__dot" style="background: {{item.value}}"></view>
+            <text class="swatch__label">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="field__row">
+          <text class="field__k">平铺整张图</text>
+          <switch checked="{{tile}}" color="#dc3a20" bindchange="onTileChange" />
+        </view>
+        <text class="field__tip">开启后水印倾斜重复铺满，适合防盗图；关闭则只放一个</text>
+      </view>
+
+      <view wx:if="{{!tile}}" class="field">
+        <text class="field__k">位置</text>
+        <view class="gridpick">
+          <view
+            wx:for="{{positions}}"
+            wx:key="key"
+            class="gridpick__cell {{position === item.key ? 'is-on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onPositionTap"
+          ></view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field__k">输出格式</text>
+        <view class="fmts">
+          <view
+            wx:for="{{outputs}}"
+            wx:key="key"
+            class="fmt {{outputFormat === item.key ? 'is-on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onOutputTap"
+          >
+            <text class="fmt__label readout">{{item.label}}</text>
+            <text class="fmt__desc">{{item.desc}}</text>
+            <view class="fmt__bar"></view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{qualityVisible}}" class="field">
+        <view class="field__row">
+          <text class="field__k">画质</text>
+          <text class="field__v readout">{{quality}}%</text>
+        </view>
+        <slider
+          class="slider"
+          min="{{qualityMin}}"
+          max="100"
+          step="1"
+          value="{{quality}}"
+          activeColor="#dc3a20"
+          block-size="20"
+          bindchanging="onQualityChange"
+          bindchange="onQualityChange"
+        />
+        <text class="field__tip">越低体积越小，60% ~ 95% 通常看不出差别</text>
+      </view>
+    </view>
+
+    <!-- 3 生成 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">3</text>
+        <text class="panel-head__title">生成</text>
+        <text class="panel-head__meta">{{stageText || '就绪'}}</text>
+      </view>
+
+      <view wx:if="{{converting}}" class="progress">
+        <view class="progress__bar" style="width: {{percent}}%"></view>
+      </view>
+
+      <button class="btn-primary btn-block" loading="{{converting}}" disabled="{{converting}}" bindtap="onGenerate">
+        {{converting ? '正在生成…' : '加水印'}}
+      </button>
+      <view class="note note--center">水印在你手机本地生成</view>
+    </view>
+
+    <!-- 结果 -->
+    <view wx:if="{{result}}" class="panel">
+      <view class="panel-head">
+        <view class="icon icon-check icon--sm icon--image panel-head__icon"></view>
+        <text class="panel-head__title">水印结果</text>
+        <text class="panel-head__meta readout">{{result.formatLabel}} / {{result.dimensionText}}</text>
+      </view>
+
+      <view class="frame frame--image">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <image class="frame__media media--flow" src="{{result.tempFilePath}}" mode="widthFix" bindtap="onPreviewResult" />
+      </view>
+
+      <view class="specs">
+        <view class="spec">
+          <text class="spec__k">水印文字</text>
+          <text class="spec__v">{{result.text}}</text>
+        </view>
+        <view class="spec">
+          <text class="spec__k">排布</text>
+          <text class="spec__v">{{result.tiled ? '平铺整张' : positionLabel}}</text>
+        </view>
+        <view class="spec">
+          <text class="spec__k">输出体积</text>
+          <text class="spec__v readout">{{result.sizeText}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{result.scaled}}" class="note">已按平台限制等比缩小输出尺寸</view>
+
+      <view class="actions">
+        <button class="btn-quiet flex-1" bindtap="onPreviewResult">预览</button>
+        <button class="btn-primary flex-1" bindtap="onSaveToAlbum">{{result.saved ? '已存相册' : '保存到相册'}}</button>
+      </view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="panel panel--sub">
+      <view class="tip-list">
+        <view class="tip-item">水印在你手机本地合成；仅选图时会做一次内容安全检测，检测用图即时删除。</view>
+        <view class="tip-item">证件照、合同这类用途，建议用「红色 + 平铺」防止被二次复用。</view>
+        <view class="tip-item">检测用图不会留存，水印位置可以随时拖动调整。</view>
+      </view>
+    </view>
+  </view>
+</scroll-view>
+
+<!-- 离屏画布：只用于合成，不展示 -->
+<canvas type="2d" id="markCanvas" class="offscreen-canvas"></canvas>
+
+<!-- 广告解锁弹窗（公共组件） -->
+<ad-unlock-modal
+  id="adUnlockModal"
+  visible="{{adModal.visible}}"
+  loading="{{adModal.loading}}"
+  title="{{adModal.title}}"
+  content="{{adModal.content}}"
+  confirm-text="{{adModal.confirmText}}"
+  cancel-text="{{adModal.cancelText}}"
+  tips="{{adModal.tips}}"
+  bind:confirm="onAdUnlockConfirm"
+  bind:cancel="onAdUnlockCancel"
+></ad-unlock-modal>

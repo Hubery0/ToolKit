@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden}svg{display:block}</style></head>
+<body>
+<!-- 方案 B：四宫格（红底白格 + 一格暖黄）—— 呼应首页的彩色工具卡片，抽象"很多工具" -->
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgB" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#f0603f"/>
+      <stop offset="1" stop-color="#c02a10"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bgB)"/>
+
+  <!-- 2×2 圆角方块：右下角用暖黄强调，形成视觉落点 -->
+  <rect x="106" y="106" width="140" height="140" rx="38" fill="#ffffff"/>
+  <rect x="266" y="106" width="140" height="140" rx="38" fill="#ffffff"/>
+  <rect x="106" y="266" width="140" height="140" rx="38" fill="#ffffff"/>
+  <rect x="266" y="266" width="140" height="140" rx="38" fill="#ffd166"/>
+</svg>
+</body></html>

@@ -1,0 +1,115 @@
+/* 广告解锁弹窗（公共组件） */
+.umodal {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+}
+
+.umodal__mask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--c-scrim);
+  animation: umodal-fade 0.18s ease-out;
+}
+
+.umodal__panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 580rpx;
+  padding: 40rpx 36rpx 32rpx;
+  background: var(--c-panel);
+  border-radius: var(--radius);
+  border: 1rpx solid var(--c-rule);
+  text-align: left;
+  animation: umodal-rise 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.umodal__title {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: 0.5rpx;
+  line-height: 1.25;
+}
+
+.umodal__body {
+  margin-top: 14rpx;
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+  line-height: 1.6;
+}
+
+.umodal__frame {
+  margin: 28rpx 0 32rpx;
+  padding: 22rpx 0;
+  text-align: center;
+}
+
+.umodal__reward {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+}
+
+.umodal__reward-num {
+  font-size: 76rpx;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--c-signal-ink);
+}
+
+.umodal__confirm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0;
+}
+
+.umodal__confirm--hover {
+  opacity: 0.88;
+}
+
+.umodal__cancel {
+  margin-top: 20rpx;
+  text-align: center;
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+  padding: 10rpx 0;
+}
+
+.umodal__tips {
+  margin-top: 18rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid var(--c-rule);
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+  line-height: 1.6;
+}
+
+@keyframes umodal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes umodal-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}

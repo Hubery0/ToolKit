@@ -1,0 +1,283 @@
+<!-- 批量压缩与水印（独立工具页面） -->
+<navigation-bar title="批量压缩与水印" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <quota-bar
+      remaining="{{quotaState.remaining}}"
+      free="{{quotaState.free}}"
+      bonus="{{quotaState.bonus}}"
+      loading="{{quotaState.loading}}"
+      available="{{quotaState.available}}"
+    />
+
+    <!-- 1. 选择图片 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">1</text>
+        <text class="panel-head__title">选择图片</text>
+        <text class="panel-head__meta readout">{{files.length}} / {{maxCount}}</text>
+      </view>
+
+      <view wx:if="{{!files.length}}" class="frame frame--image picker" bindtap="onChoose" hover-class="picker--hover">
+        <view class="frame__corner frame__corner--tl"></view>
+        <view class="frame__corner frame__corner--tr"></view>
+        <view class="frame__corner frame__corner--bl"></view>
+        <view class="frame__corner frame__corner--br"></view>
+        <view class="picker__inner">
+          <view class="icon icon-camera icon--xl icon--image"></view>
+          <view class="picker__text">选择多张图片</view>
+          <view class="picker__hint readout">最多 {{maxCount}} 张 · 一次处理</view>
+        </view>
+      </view>
+
+      <block wx:else>
+        <view class="shots">
+          <view wx:for="{{files}}" wx:key="path" class="shot">
+            <image class="shot__img" src="{{item.path}}" mode="aspectFill" />
+            <view class="shot__del" data-index="{{index}}" catchtap="onRemove">×</view>
+          </view>
+        </view>
+
+        <view class="batch-meta">
+          <text class="readout">共 {{files.length}} 张 · {{totalSizeText}}</text>
+          <text class="batch-meta__add" bindtap="onChoose">继续添加</text>
+        </view>
+      </block>
+
+      <view class="note">选图时会统一做内容安全检测，检测用图即时删除。</view>
+    </view>
+
+    <!-- 2. 处理方式 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">2</text>
+        <text class="panel-head__title">处理方式</text>
+        <text class="panel-head__meta">{{mode === 'compress' ? '压缩' : '水印'}}</text>
+      </view>
+
+      <view class="seg">
+        <view
+          wx:for="{{modes}}"
+          wx:key="key"
+          class="seg__item {{mode === item.key ? 'is-on' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onSelectMode"
+        >{{item.label}}</view>
+      </view>
+
+      <!-- 压缩参数 -->
+      <view wx:if="{{mode === 'compress'}}" class="opt">
+        <view class="opt__head">
+          <text class="opt__k">输出画质</text>
+          <text class="opt__v readout">{{quality}}%</text>
+        </view>
+        <slider
+          class="opt__slider"
+          min="{{qualityMin}}"
+          max="{{qualityMax}}"
+          step="{{qualityStep}}"
+          value="{{quality}}"
+          activeColor="#F2B01E"
+          backgroundColor="#D3D8E0"
+          block-color="#14171C"
+          block-size="18"
+          bindchanging="onQualityChanging"
+          bindchange="onQualityChange"
+        />
+        <view class="note">统一缩到最长边 1600px，再按这个画质压成 JPG。60%~80% 通常够用。</view>
+      </view>
+
+      <!-- 水印参数 -->
+      <block wx:if="{{mode === 'watermark'}}">
+        <view class="opt">
+          <view class="opt__head">
+            <text class="opt__k">水印文字</text>
+            <text class="opt__v readout">{{watermarkText.length}} / {{watermarkMax}}</text>
+          </view>
+          <input
+            class="batch-input"
+            value="{{watermarkText}}"
+            maxlength="{{watermarkMax}}"
+            placeholder="例如：仅供办理业务使用"
+            placeholder-class="batch-input__ph"
+            bindinput="onWatermarkInput"
+          />
+        </view>
+
+        <view class="opt">
+          <view class="opt__head">
+            <text class="opt__k">水印排布</text>
+            <text class="opt__v">{{watermarkTile ? '平铺整张图' : '单个位置'}}</text>
+          </view>
+          <view class="seg">
+            <view
+              class="seg__item {{watermarkTile ? 'is-on' : ''}}"
+              data-tile="1"
+              bindtap="onWatermarkLayout"
+            >平铺整张图</view>
+            <view
+              class="seg__item {{!watermarkTile ? 'is-on' : ''}}"
+              data-tile="0"
+              bindtap="onWatermarkLayout"
+            >单个位置</view>
+          </view>
+
+          <view wx:if="{{!watermarkTile}}" class="pos-grid">
+            <view
+              wx:for="{{watermarkPositions}}"
+              wx:key="key"
+              class="pos-cell {{watermarkPosition === item.key ? 'is-on' : ''}}"
+              data-key="{{item.key}}"
+              bindtap="onPositionTap"
+            >{{item.label}}</view>
+          </view>
+
+          <view class="note">
+            {{watermarkTile ? '整张图倾斜重复铺满，适合资料外发、防盗图。' : '只在选中的位置加一个水印，适合证件照、合同标注。'}}
+          </view>
+        </view>
+
+        <view class="opt">
+          <view class="opt__head">
+            <text class="opt__k">字号</text>
+            <text class="opt__v readout">{{watermarkSize}}%</text>
+          </view>
+          <slider
+            class="opt__slider"
+            min="{{watermarkSizeMin}}"
+            max="{{watermarkSizeMax}}"
+            step="{{watermarkSizeStep}}"
+            value="{{watermarkSize}}"
+            activeColor="#F2B01E"
+            backgroundColor="#D3D8E0"
+            block-color="#14171C"
+            block-size="18"
+            bindchanging="onWatermarkSizeChanging"
+            bindchange="onWatermarkSizeChange"
+          />
+          <view class="note">按图片短边的百分比计算，不同分辨率观感一致。</view>
+        </view>
+
+        <view class="opt">
+          <view class="opt__head">
+            <text class="opt__k">透明度</text>
+            <text class="opt__v readout">{{opacity}}%</text>
+          </view>
+          <slider
+            class="opt__slider"
+            min="{{opacityMin}}"
+            max="{{opacityMax}}"
+            step="{{opacityStep}}"
+            value="{{opacity}}"
+            activeColor="#F2B01E"
+            backgroundColor="#D3D8E0"
+            block-color="#14171C"
+            block-size="18"
+            bindchanging="onOpacityChanging"
+            bindchange="onOpacityChange"
+          />
+          <view class="note">平铺建议 30% ~ 50%；单个标注可以更高一些。</view>
+        </view>
+
+        <view class="opt">
+          <view class="opt__k">水印颜色</view>
+          <view class="color-row">
+            <view
+              wx:for="{{watermarkColors}}"
+              wx:key="key"
+              class="color-dot {{watermarkColor === item.key ? 'is-on' : ''}}"
+              style="background: {{item.value}}"
+              data-key="{{item.key}}"
+              bindtap="onColorTap"
+            ></view>
+          </view>
+          <view class="note">白色在深色图上更明显；红色适合「仅供办理业务使用」这类标注。</view>
+        </view>
+      </block>
+    </view>
+
+    <!-- 3. 开始处理 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-head__idx readout">3</text>
+        <text class="panel-head__title">开始处理</text>
+        <text class="panel-head__meta">{{processing ? stageText : '就绪'}}</text>
+      </view>
+
+      <view wx:if="{{processing}}" class="ruler progress">
+        <view class="ruler__fill" style="width: {{percent}}%"></view>
+      </view>
+
+      <button class="btn-primary btn-block" disabled="{{!files.length || processing}}" bindtap="onRun">
+        {{processing ? '处理中 ' + percent + '%' : (mode === 'compress' ? '批量压缩' : '批量加水印')}}
+      </button>
+    </view>
+
+    <!-- 结果 -->
+    <view wx:if="{{results.length}}" class="panel">
+      <view class="panel-head">
+        <view class="icon icon-check icon--sm icon--image panel-head__icon"></view>
+        <text class="panel-head__title">处理结果</text>
+        <text class="panel-head__meta readout">{{resultSummary.okCount}} 张成功{{resultSummary.failed ? ' / ' + resultSummary.failed + ' 张失败' : ''}}</text>
+      </view>
+
+      <view class="res-list">
+        <view wx:for="{{results}}" wx:key="index" class="res-item">
+          <image
+            wx:if="{{item.ok}}"
+            class="res-item__thumb"
+            src="{{item.path}}"
+            mode="aspectFill"
+            data-index="{{index}}"
+            bindtap="onPreviewItem"
+          />
+          <view wx:else class="res-item__thumb res-item__thumb--fail readout">!</view>
+
+          <view class="res-item__meta">
+            <view class="res-item__name readout">{{item.ok ? item.width + ' × ' + item.height : '处理失败'}}</view>
+            <view class="res-item__sub readout">
+              {{item.ok ? item.sourceSizeText + ' → ' + item.sizeText : '可换一张试试'}}
+            </view>
+          </view>
+
+          <view
+            wx:if="{{item.ok}}"
+            class="btn-mini res-item__save {{item.saved ? 'is-done' : ''}}"
+            data-index="{{index}}"
+            bindtap="onSaveItem"
+          >{{item.saved ? '已存' : '保存'}}</view>
+        </view>
+      </view>
+
+      <view class="actions">
+        <button class="btn-quiet flex-1" bindtap="onReset">重新选图</button>
+        <button class="btn-primary flex-1" disabled="{{savingAll}}" bindtap="onSaveAll">
+          {{savingAll ? '保存中…' : '全部保存到相册'}}
+        </button>
+      </view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="panel panel--sub">
+      <view class="tip-list">
+        <view class="tip-item">压缩：统一缩到最长边 1600px 并转 JPG，适合发群、发朋友圈。</view>
+        <view class="tip-item">水印：可平铺整张图，也可只在九宫格某个位置加一个，适合证件复印件、资料外发。</view>
+        <view class="tip-item">全部在手机本地处理，不上传服务器。</view>
+      </view>
+    </view>
+  </view>
+</scroll-view>
+
+<ad-unlock-modal
+  id="adUnlockModal"
+  visible="{{adModal.visible}}"
+  loading="{{adModal.loading}}"
+  title="{{adModal.title}}"
+  content="{{adModal.content}}"
+  reward-per-ad="{{adModal.rewardPerAd}}"
+  bind:confirm="onAdUnlockConfirm"
+  bind:cancel="onAdUnlockCancel"
+/>
+
+<canvas type="2d" id="batchCanvas" class="offscreen-canvas"></canvas>

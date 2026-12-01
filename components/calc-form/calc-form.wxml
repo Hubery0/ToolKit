@@ -1,0 +1,229 @@
+<!-- 计算器表单：输入项 + 结果读数（公共组件，公式在各工具 config.js 里） -->
+<view class="calc">
+  <view wx:if="{{intro}}" class="calc__intro">{{intro}}</view>
+
+  <!-- ==================== 输入区 ==================== -->
+  <view class="panel">
+    <block wx:for="{{fields}}" wx:key="key">
+      <view class="field">
+        <!-- 数字输入 -->
+        <block wx:if="{{item.type === 'number'}}">
+          <view class="field__row">
+            <text class="field__k">{{item.label}}</text>
+            <view class="num-inline">
+              <input
+                class="num-input readout"
+                type="digit"
+                value="{{values[item.key]}}"
+                placeholder="{{item.placeholder || '0'}}"
+                data-key="{{item.key}}"
+                bindinput="onNumberInput"
+              />
+              <text wx:if="{{item.unit}}" class="unit">{{item.unit}}</text>
+            </view>
+          </view>
+
+          <!-- 快捷值 -->
+          <view wx:if="{{item.chips}}" class="quick">
+            <view
+              wx:for="{{item.chips}}"
+              wx:for-item="c"
+              wx:key="value"
+              class="quick__item {{values[item.key] == c.value ? 'is-on' : ''}}"
+              data-key="{{item.key}}"
+              data-value="{{c.value}}"
+              bindtap="onChipTap"
+            >{{c.label}}</view>
+          </view>
+
+          <slider
+            wx:if="{{item.slider}}"
+            class="slider"
+            min="{{item.min}}"
+            max="{{item.max}}"
+            step="{{item.step || 1}}"
+            value="{{values[item.key]}}"
+            activeColor="#dc3a20"
+            block-size="20"
+            data-key="{{item.key}}"
+            bindchanging="onNumberInput"
+            bindchange="onNumberInput"
+          />
+          <text wx:if="{{item.hint}}" class="field__tip">{{item.hint}}</text>
+        </block>
+
+        <!-- 分段选择 -->
+        <block wx:elif="{{item.type === 'select'}}">
+          <text class="field__k">{{item.label}}</text>
+          <view class="fmts">
+            <view
+              wx:for="{{item.options}}"
+              wx:for-item="o"
+              wx:key="key"
+              class="fmt {{values[item.key] === o.key ? 'is-on' : ''}}"
+              data-key="{{item.key}}"
+              data-value="{{o.key}}"
+              bindtap="onSelectTap"
+            >
+              <text class="fmt__label">{{o.label}}</text>
+              <text wx:if="{{o.desc}}" class="fmt__desc">{{o.desc}}</text>
+              <view class="fmt__bar"></view>
+            </view>
+          </view>
+          <text wx:if="{{item.hint}}" class="field__tip">{{item.hint}}</text>
+        </block>
+
+        <!-- 分类标签（选项多、需要换行时用这个） -->
+        <block wx:elif="{{item.type === 'chips'}}">
+          <text class="field__k">{{item.label}}</text>
+          <view class="quick">
+            <view
+              wx:for="{{item.options}}"
+              wx:for-item="o"
+              wx:key="key"
+              class="quick__item {{values[item.key] === o.key ? 'is-on' : ''}}"
+              data-key="{{item.key}}"
+              data-value="{{o.key}}"
+              bindtap="onSelectTap"
+            >{{o.label}}</view>
+          </view>
+          <text wx:if="{{item.hint}}" class="field__tip">{{item.hint}}</text>
+        </block>
+
+        <!-- 原生选择器（选项很多时用这个，比铺满屏幕的标签更合适） -->
+        <block wx:elif="{{item.type === 'picker'}}">
+          <view class="field__row">
+            <text class="field__k">{{item.label}}</text>
+            <picker
+              mode="selector"
+              range="{{item.options}}"
+              range-key="label"
+              value="{{item.selectedIndex}}"
+              data-key="{{item.key}}"
+              bindchange="onPickerChange"
+            >
+              <view class="date-pick">
+                <text class="readout">{{item.selectedLabel}}</text>
+                <text class="date-pick__chev">›</text>
+              </view>
+            </picker>
+          </view>
+          <text wx:if="{{item.hint}}" class="field__tip">{{item.hint}}</text>
+        </block>
+
+        <!-- 日期选择 -->
+        <block wx:elif="{{item.type === 'date'}}">
+          <view class="field__row">
+            <text class="field__k">{{item.label}}</text>
+            <picker
+              mode="date"
+              value="{{values[item.key]}}"
+              start="{{item.start || '2000-01-01'}}"
+              end="{{item.end || '2099-12-31'}}"
+              data-key="{{item.key}}"
+              bindchange="onDateChange"
+            >
+              <view class="date-pick">
+                <text class="readout">{{values[item.key]}}</text>
+                <text class="date-pick__chev">›</text>
+              </view>
+            </picker>
+          </view>
+          <view wx:if="{{item.quickDates}}" class="quick">
+            <view
+              wx:for="{{item.quickDates}}"
+              wx:for-item="q"
+              wx:key="label"
+              class="quick__item"
+              data-key="{{item.key}}"
+              data-value="{{q.value}}"
+              bindtap="onChipTap"
+            >{{q.label}}</view>
+          </view>
+          <text wx:if="{{item.hint}}" class="field__tip">{{item.hint}}</text>
+        </block>
+
+        <!-- 动态行（如"科目：分数 + 学分"） -->
+        <block wx:elif="{{item.type === 'rows'}}">
+          <view class="field__row">
+            <text class="field__k">{{item.label}}</text>
+            <text class="field__v">{{values[item.key].length}} 项</text>
+          </view>
+
+          <view
+            wx:for="{{values[item.key]}}"
+            wx:for-item="row"
+            wx:for-index="ri"
+            wx:key="ri"
+            class="rrow"
+          >
+            <view wx:for="{{item.rows.columns}}" wx:for-item="col" wx:key="key" class="rrow__cell">
+              <text class="rrow__label">{{col.label}}</text>
+              <input
+                class="rrow__input readout"
+                type="digit"
+                value="{{row[col.key]}}"
+                placeholder="{{col.placeholder || ''}}"
+                data-key="{{item.key}}"
+                data-index="{{ri}}"
+                data-sub="{{col.key}}"
+                bindinput="onRowInput"
+              />
+              <text wx:if="{{col.unit}}" class="rrow__unit">{{col.unit}}</text>
+            </view>
+            <view
+              class="rrow__del"
+              data-key="{{item.key}}"
+              data-index="{{ri}}"
+              bindtap="onRowRemove"
+            >✕</view>
+          </view>
+
+          <view class="row-add" data-key="{{item.key}}" bindtap="onRowAdd">＋ {{item.rows.addLabel}}</view>
+          <text wx:if="{{item.hint}}" class="field__tip">{{item.hint}}</text>
+        </block>
+      </view>
+    </block>
+  </view>
+
+  <!-- ==================== 结果区 ==================== -->
+  <view wx:if="{{result}}" class="panel">
+    <!-- 输入不足：说明还缺什么，不是冷冰冰的"无结果" -->
+    <view wx:if="{{result.ok === false}}" class="result-empty">{{result.msg}}</view>
+
+    <block wx:else>
+      <view class="result">
+        <text class="result__label">{{result.primary.label}}</text>
+        <view class="result__value">
+          <text class="readout {{result.primary.small ? 'result__value--small' : ''}}">{{result.primary.value}}</text>
+          <text wx:if="{{result.primary.unit}}" class="unit">{{result.primary.unit}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{result.warning}}" class="note note--warn">{{result.warning}}</view>
+
+      <view wx:if="{{result.rows.length}}" class="specs">
+        <view wx:for="{{result.rows}}" wx:key="k" class="spec">
+          <text class="spec__k">{{item.k}}</text>
+          <text class="spec__v readout">{{item.v}}{{item.unit ? ' ' + item.unit : ''}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{result.notes.length}}" class="tip-list tip-list--tight">
+        <view wx:for="{{result.notes}}" wx:key="*this" class="tip-item">{{item}}</view>
+      </view>
+
+      <view class="actions">
+        <button class="btn-quiet flex-1" bindtap="onReset">恢复默认</button>
+        <button class="btn-primary flex-1" bindtap="onCopy">{{copied ? '已复制' : '复制结果'}}</button>
+      </view>
+    </block>
+  </view>
+
+  <!-- ==================== 说明区 ==================== -->
+  <view wx:if="{{tips.length}}" class="panel panel--sub">
+    <view class="tip-list">
+      <view wx:for="{{tips}}" wx:key="*this" class="tip-item">{{item}}</view>
+    </view>
+  </view>
+</view>

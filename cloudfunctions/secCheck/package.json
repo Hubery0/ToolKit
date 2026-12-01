@@ -1,0 +1,14 @@
+{
+  "name": "secCheck",
+  "version": "1.0.0",
+  "description": "内容安全校验：图片（imgSecCheck）与文字（msgSecCheck）违规检测",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,0 +1,1087 @@
+/**
+ * ============================================================================
+ *  全局样式 —— 公共底层
+ * ----------------------------------------------------------------------------
+ *  设计语言：影像仪表（详见 .design/DESIGN_PLAN.md）
+ *   1) 页面 = 冷灰「台面」，操作区 = 白色「面板」，两者靠色差与 1rpx 刻线分层，
+ *      **不使用阴影**（既省渲染，也去掉通用 SaaS 观感）；
+ *   2) 一切数值都是「读数」：带单位、tabular 对齐、可逐位比较；
+ *   3) 色彩分两个角色，互不越界：
+ *      · 信号琥珀 = 行动 / 当前选中 / 刻度指示（唯一可出现在按钮上的彩色）
+ *      · 类别标识色 = 图标与工具分类（只出现在图标与图像承托面，绝不用于按钮或状态）
+ *   4) 字号只允许六档阶梯，禁止再出现 19/21/23/27… 这类碎值。
+ * ============================================================================
+ */
+@import "assets/icons.wxss";
+
+page {
+  /* ---------- 台面 / 面板 ---------- */
+  --c-chrome: #f4f5f7;
+  --c-panel: #ffffff;
+  --c-panel-sub: #f5f6f8;
+
+  /* ---------- 墨 / 蚀刻 / 刻线 ---------- */
+  --c-ink: #14171c;
+  --c-etch: #5b6472;
+  /* faint 也用于正文级小字，必须过 4.5:1（#6e7683 on #fff = 4.6:1） */
+  --c-faint: #6e7683;
+  --c-rule: #d3d8e0;
+  --c-rule-strong: #b9c0ca;
+
+  /* ---------- 信号色（品牌红：行动 / 选中 / 激活 Tab / 度量）
+       填充用 #dc3a20（配白字 4.56:1，白底上当文字/图标 4.56:1，均达 AA）
+       文字变体用更深的 #c0321c（白底 5.7:1） ---------- */
+  --c-signal: #dc3a20;
+  --c-signal-ink: #c0321c;
+  --c-signal-wash: #fdecea;
+
+  /* ---------- 类别标识色（只给图标与分类，不参与交互状态） ---------- */
+  --c-cat-image: #0e7c86;
+  --c-cat-image-wash: #e6f2f3;
+  --c-cat-document: #3b4fa8;
+  --c-cat-document-wash: #eceefa;
+  --c-cat-media: #8e3fb0;
+  --c-cat-media-wash: #f5ecf9;
+  --c-cat-utility: #1f7a4d;
+  --c-cat-utility-wash: #e8f4ee;
+
+  /* ---------- 工具专属色板（9 组：柔和底色 wash + 同色系饱和 ink）
+       每个工具在注册表里用 tint 指定一个，界面因此色彩丰富但不杂乱：
+       底色统一很浅（保证白卡片上的层次），字形统一较深（保证图标可辨识）----------- */
+  --t-teal-wash: #e3f4f2;
+  --t-teal-ink: #12968a;
+  --t-blue-wash: #e7f1fd;
+  --t-blue-ink: #2f7fd6;
+  --t-indigo-wash: #eaedfb;
+  --t-indigo-ink: #5b6fd8;
+  --t-violet-wash: #f0ecfc;
+  --t-violet-ink: #7b5fd6;
+  --t-rose-wash: #fdeaec;
+  --t-rose-ink: #dd5566;
+  --t-orange-wash: #fdede4;
+  --t-orange-ink: #e8703f;
+  --t-amber-wash: #fdf4da;
+  --t-amber-ink: #d9a020;
+  --t-lime-wash: #ecf6df;
+  --t-lime-ink: #5f9c34;
+  --t-slate-wash: #eceff4;
+  --t-slate-ink: #5b6472;
+  --t-cyan-wash: #e0f4f8;
+  --t-cyan-ink: #0f96ad;
+  --t-pink-wash: #fdeaf3;
+  --t-pink-ink: #d3548f;
+  --t-mint-wash: #e3f6ec;
+  --t-mint-ink: #2f9e6b;
+
+  /* ---------- 语义（仅状态） ---------- */
+  --c-warn: #d6402c;
+
+  /* ---------- 禁用态 ---------- */
+  --c-disabled: #dfe2e7;
+  --c-disabled-ink: #9aa1ab;
+
+  /* ---------- 遮罩（弹窗底、图片上的角标）---------- */
+  --c-scrim: rgba(20, 23, 28, 0.55);
+
+  /* ---------- 卡片投影（极轻，只用来把白卡片从浅灰底上"托"起来）---------- */
+  --shadow-card: 0 4rpx 16rpx rgba(20, 23, 28, 0.04);
+  --shadow-float: 0 8rpx 28rpx rgba(20, 23, 28, 0.08);
+
+  /* ---------- 推荐位渐变底 / 深色招牌卡片 / 玻璃白 ---------- */
+  --grad-hero: linear-gradient(135deg, #e8f6f2 0%, #eaf3fb 100%);
+  --c-ink-card: #223028;
+  --c-on-ink: #ffffff;
+  --c-on-ink-sub: rgba(255, 255, 255, 0.72);
+  --c-glass: rgba(255, 255, 255, 0.78);
+
+  /* ---------- 字号阶梯（只允许六档） ---------- */
+  --fs-readout: 56rpx;
+  --fs-title: 36rpx;
+  --fs-body: 28rpx;
+  --fs-sub: 24rpx;
+  --fs-note: 20rpx;
+
+  /* ---------- 间距 / 圆角（三档：小件 / 卡片与图标块 / 胶囊） ---------- */
+  --gap: 20rpx;
+  --pad: 28rpx;
+  --radius-s: 8rpx;
+  --radius-tile: 24rpx;
+  --radius: 20rpx;
+  --radius-lg: 32rpx;
+  --radius-pill: 999rpx;
+
+  background: var(--c-chrome);
+  color: var(--c-ink);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+view,
+text,
+image,
+button,
+scroll-view,
+input,
+slider,
+switch {
+  box-sizing: border-box;
+}
+
+/* ============================ 页面骨架 ============================ */
+.page-scroll {
+  height: 100vh;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+}
+
+.page-body {
+  padding: 16rpx 24rpx calc(48rpx + env(safe-area-inset-bottom));
+}
+
+/* ============================ 面板 ============================ */
+/* 纯白卡片落在浅灰台面上，靠色差分层：不加边框、不加阴影 */
+.panel {
+  background: var(--c-panel);
+  border-radius: var(--radius);
+  padding: var(--pad);
+  margin-bottom: var(--gap);
+}
+
+.panel--flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.panel--sub {
+  background: var(--c-panel-sub);
+}
+
+/* 面板头：序号（真序列才用）+ 标题 + 右侧读数 */
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  padding-bottom: 16rpx;
+  margin-bottom: 20rpx;
+  border-bottom: 1rpx solid var(--c-rule);
+}
+
+.panel-head__idx {
+  flex: none;
+  display: inline-block;
+  min-width: 32rpx;
+  height: 32rpx;
+  line-height: 30rpx;
+  text-align: center;
+  border: 1rpx solid var(--c-rule-strong);
+  border-radius: var(--radius-s);
+  font-size: var(--fs-note);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-faint);
+  margin-right: 14rpx;
+  position: relative;
+  top: -2rpx;
+}
+
+.panel-head__title {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  letter-spacing: 0.5rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.panel-head__meta {
+  flex: none;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 面板头里的图标（如结果页的对勾）：baseline 对齐下需要单独居中 */
+.panel-head__icon {
+  margin-right: 12rpx;
+  align-self: center;
+}
+
+/* ============================ 文字 ============================ */
+.readout {
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, Menlo, Consolas, "PingFang SC", monospace;
+  letter-spacing: -0.5rpx;
+}
+
+.unit {
+  font-size: var(--fs-sub);
+  font-weight: 400;
+  color: var(--c-etch);
+  margin-left: 4rpx;
+}
+
+.etch {
+  color: var(--c-etch);
+}
+
+.faint {
+  color: var(--c-faint);
+}
+
+.note {
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+  line-height: 1.6;
+}
+
+.sub {
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+}
+
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ============================ 布局工具 ============================ */
+.row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.row-between {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.row-baseline {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.flex-1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.divider {
+  height: 1rpx;
+  background: var(--c-rule);
+  margin: 20rpx 0;
+}
+
+/* ============================ 取景框（签名元素） ============================ */
+.frame {
+  position: relative;
+  background: var(--c-panel-sub);
+  border-radius: var(--radius-s);
+  overflow: hidden;
+}
+
+/* 图像承托面：用类别标识色的极浅底，让「正在被处理的图片」有自己的色域 */
+.frame--image {
+  background: var(--c-cat-image-wash);
+}
+
+.frame--document {
+  background: var(--c-cat-document-wash);
+}
+
+.frame--media {
+  background: var(--c-cat-media-wash);
+}
+
+.frame--utility {
+  background: var(--c-cat-utility-wash);
+}
+
+/* 次数读数窗：信号色的极浅底 */
+.frame--signal {
+  background: var(--c-signal-wash);
+}
+
+.frame__corner {
+  position: absolute;
+  width: 34rpx;
+  height: 34rpx;
+  border: 3rpx solid var(--c-signal);
+  border-radius: var(--radius-s);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.frame__corner--tl {
+  left: 0;
+  top: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.frame__corner--tr {
+  right: 0;
+  top: 0;
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.frame__corner--bl {
+  left: 0;
+  bottom: 0;
+  border-right: 0;
+  border-top: 0;
+}
+
+.frame__corner--br {
+  right: 0;
+  bottom: 0;
+  border-left: 0;
+  border-top: 0;
+}
+
+.frame__media {
+  display: block;
+  width: 100%;
+}
+
+/* ============================ 刻度尺（读数条用） ============================ */
+.ruler {
+  position: relative;
+  height: 18rpx;
+  border-bottom: 1rpx solid var(--c-rule-strong);
+  overflow: hidden;
+}
+
+/* 刻度：1rpx 细线每 12rpx 一根，承担「度量」信息 */
+.ruler::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 8rpx;
+  z-index: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--c-rule) 0,
+    var(--c-rule) 1rpx,
+    transparent 1rpx,
+    transparent 12rpx
+  );
+}
+
+.ruler__fill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 6rpx;
+  background: var(--c-signal);
+  /* 确定叠放次序：刻度在下、度量条在上（不同内核表现不同，显式指定） */
+  z-index: 1;
+  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* ============================ 读数条（前后对比） ============================ */
+.readout-bar {
+  padding: 4rpx 0;
+}
+
+.readout-bar__pair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 14rpx;
+}
+
+.readout-bar__side {
+  min-width: 0;
+}
+
+.readout-bar__side--right {
+  text-align: right;
+}
+
+.readout-bar__value {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.readout-bar__value--signal {
+  color: var(--c-signal-ink);
+}
+
+.readout-bar__label {
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+  margin-bottom: 6rpx;
+}
+
+.readout-bar__delta {
+  margin-top: 16rpx;
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+}
+
+/* 变好的结果统一用信号色文字，绿色只保留给「本机处理」这类状态点，
+   以免同一屏出现三种彩色强调 */
+.readout-bar__delta--good {
+  color: var(--c-signal-ink);
+}
+
+.readout-bar__delta--warn {
+  color: var(--c-warn);
+}
+
+/* ============================ 标签 ============================ */
+.tag {
+  display: inline-block;
+  font-size: var(--fs-note);
+  line-height: 32rpx;
+  padding: 0 12rpx;
+  border: 1rpx solid var(--c-rule-strong);
+  border-radius: var(--radius-s);
+  color: var(--c-etch);
+  font-variant-numeric: tabular-nums;
+}
+
+.tag--signal {
+  border-color: var(--c-signal);
+  background: var(--c-signal-wash);
+  color: var(--c-signal-ink);
+}
+
+.tag--mute {
+  border-color: var(--c-rule);
+  color: var(--c-faint);
+}
+
+/* ============================ 按钮（只有主操作有重量） ============================ */
+.btn-primary,
+.btn-quiet {
+  height: 92rpx;
+  line-height: 90rpx;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  text-align: center;
+  padding: 0 40rpx;
+  border: none;
+  letter-spacing: 1rpx;
+}
+
+.btn-primary {
+  background: var(--c-signal);
+  color: var(--c-panel);
+}
+
+.btn-primary.btn-disabled,
+.btn-primary[disabled] {
+  background: var(--c-disabled);
+  color: var(--c-disabled-ink);
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--c-ink);
+  border: 1rpx solid var(--c-rule-strong);
+}
+
+.btn-quiet[disabled] {
+  color: var(--c-faint);
+  border-color: var(--c-rule);
+}
+
+.btn-mini {
+  height: 60rpx;
+  line-height: 58rpx;
+  font-size: var(--fs-note);
+  padding: 0 24rpx;
+  border-radius: var(--radius-s);
+  border: 1rpx solid var(--c-rule-strong);
+  color: var(--c-etch);
+  text-align: center;
+}
+
+/* 通栏主操作 */
+.btn-block {
+  width: 100%;
+  padding: 0;
+}
+
+.note--center {
+  text-align: center;
+  margin-top: 16rpx;
+}
+
+/* 覆盖原生 button 默认样式 */
+button::after {
+  border: none;
+}
+
+/* ============================ 规格行（键值对，等宽对齐） ============================ */
+.spec {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid var(--c-rule);
+}
+
+.spec:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.spec__k {
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+  flex: none;
+  margin-right: 20rpx;
+}
+
+.spec__v {
+  font-size: var(--fs-sub);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================ 说明列表（刻线分隔，不编号） ============================ */
+.tip-list {
+  margin-top: -4rpx;
+}
+
+.tip-item {
+  font-size: var(--fs-note);
+  color: var(--c-etch);
+  line-height: 1.7;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid var(--c-rule);
+}
+
+.tip-item:last-child {
+  border-bottom: none;
+}
+
+/* ============================ 本机处理标记 ============================ */
+.local-mark {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  font-size: var(--fs-note);
+  color: var(--c-etch);
+  border: 1rpx solid var(--c-rule);
+  border-radius: var(--radius-s);
+  padding: 0 10rpx;
+  line-height: 38rpx;
+}
+
+.local-mark .icon {
+  margin-right: 6rpx;
+}
+
+/* ============================ 首页：搜索框 ============================ */
+.search {
+  display: flex;
+  align-items: center;
+  height: 88rpx;
+  padding: 0 28rpx;
+  background: var(--c-panel);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 22rpx;
+}
+
+.search__input {
+  flex: 1;
+  min-width: 0;
+  margin-left: 16rpx;
+  font-size: var(--fs-body);
+  color: var(--c-ink);
+}
+
+.search__ph {
+  color: var(--c-faint);
+}
+
+.search__clear {
+  flex: none;
+  padding-left: 16rpx;
+}
+
+/* ============================ 首页：分类标签（横向滑动） ============================ */
+/**
+ * 「全部 / 图片工具 / 钱与工资 …」只占一行，放不下就左右滑，不再折成两排。
+ * 外层 scroll-view 一直延伸到屏幕边缘（负 margin 抵消 .page-body 的 24rpx 内边距），
+ * 内层左右补 24rpx，保证第一个标签与标题左对齐、最后一个标签不被切掉。
+ */
+.chips-scroll {
+  width: auto;
+  margin: 0 -24rpx 24rpx;
+  white-space: nowrap;
+}
+
+.chips {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  padding: 0 24rpx;
+}
+
+.chip {
+  flex: none;
+  padding: 10rpx 26rpx;
+  margin: 0 14rpx 0 0;
+  background: var(--c-panel);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+}
+
+.chip:last-child {
+  margin-right: 0;
+}
+
+.chip.is-on {
+  background: var(--c-signal-wash);
+  color: var(--c-signal-ink);
+  font-weight: 600;
+}
+
+/* ============================ 首页：推荐位（渐变底大卡片） ============================ */
+.hero {
+  display: flex;
+  align-items: center;
+  padding: 32rpx;
+  margin-bottom: 32rpx;
+  border-radius: var(--radius-lg);
+  background: var(--grad-hero);
+  box-shadow: var(--shadow-card);
+}
+
+.hero__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4rpx 16rpx;
+  border-radius: var(--radius-pill);
+  background: var(--c-glass);
+  font-size: var(--fs-note);
+  color: var(--c-cat-utility);
+}
+
+.hero__title {
+  margin-top: 14rpx;
+  font-size: 40rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  color: var(--c-ink);
+}
+
+.hero__desc {
+  margin-top: 8rpx;
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+  line-height: 1.5;
+}
+
+.hero__cta {
+  margin-top: 18rpx;
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--c-cat-utility);
+}
+
+.hero__tile {
+  flex: none;
+  width: 132rpx;
+  height: 132rpx;
+  margin-left: 24rpx;
+  border-radius: var(--radius-lg);
+  background: var(--c-panel);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-card);
+}
+
+/* 推荐位图标继承专属色（.hero__tile 不是 .tile，所以要单独接一下变量） */
+.hero__tile .icon {
+  --icon-color: var(--tile-ink, var(--c-etch));
+}
+
+/* ============================ 首页：热门推荐轮播 ============================ */
+/**
+ * swiper 必须显式给高度，否则整块高度为 0、轮播根本不显示。
+ * 高度按卡片内容算：徽标 41 + 标题 74 + 两行说明 86 + 按钮 57 + 上下内边距 64 ≈ 322rpx
+ */
+.hot {
+  height: 330rpx;
+}
+
+.hot__card {
+  height: 100%;
+  margin-bottom: 0;
+  box-sizing: border-box;
+  /**
+   * 每屏用工具自己的配色（卡片上挂了 tile--<tint>，所以能取到 --tile-wash）：
+   * 四屏颜色各异，轮播才有层次；取不到时退回统一的渐变底色。
+   */
+  background: var(--tile-wash, var(--grad-hero));
+  /* 轮播左右边缘会裁掉投影，这里索性不用阴影，靠底色分层 */
+  box-shadow: none;
+}
+
+/* 徽标改成白底 + 工具色字：落在彩色底上比半透明玻璃更清楚 */
+.hot__card .hero__badge {
+  background: var(--c-panel);
+  color: var(--tile-ink, var(--c-cat-utility));
+}
+
+.hot__card .hero__cta {
+  color: var(--tile-ink, var(--c-cat-utility));
+}
+
+/* 说明文案限两行：卡片高度固定，超长文字不能把「立即体验」顶出去 */
+.hot__desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* 文字区纵向排列，让「立即体验」贴底对齐（每屏说明长短不一时不跳动） */
+.hot__card .hero__body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.hot__card .hero__cta {
+  margin-top: auto;
+}
+
+/* 按下反馈（与 .card--hover 同级的手感） */
+.hero--hover {
+  opacity: 0.9;
+}
+
+/* 自定义指示点：swiper 自带的只能填死颜色值，无法用主题变量 */
+.hot__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 18rpx 0 32rpx;
+}
+
+.hot__dot {
+  width: 12rpx;
+  height: 12rpx;
+  margin: 0 8rpx;
+  border-radius: 50%;
+  background: var(--c-rule-strong);
+  transition: width 0.2s linear, background 0.2s linear;
+}
+
+.hot__dot.is-on {
+  width: 36rpx;
+  border-radius: var(--radius-pill);
+  background: var(--c-signal);
+}
+
+/* ============================ 首页：区块标题（分组时左侧标题 + 右侧数量） ============================ */
+.sect {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 4rpx 0 20rpx;
+}
+
+.sect__lead {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.sect__title {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
+
+.sect__desc {
+  margin-left: 16rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+.sect__more {
+  flex: none;
+  font-size: var(--fs-sub);
+  color: var(--c-faint);
+}
+
+/* 分组之间留出更大的呼吸位，分节才看得出层次 */
+.group {
+  margin-bottom: 12rpx;
+}
+
+/* ============================ 首页：工具卡片（2 列） ============================ */
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -10rpx 20rpx;
+}
+
+.card {
+  box-sizing: border-box;
+  width: 50%;
+  padding: 0 10rpx;
+  margin-bottom: 20rpx;
+}
+
+.card__inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 24rpx;
+  background: var(--c-panel);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.card--hover .card__inner {
+  opacity: 0.66;
+}
+
+/* 未上线的工具：整卡降低对比，点击给出说明 */
+.card--off .card__inner {
+  opacity: 0.55;
+}
+
+.card__name {
+  margin-top: 20rpx;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--c-ink);
+}
+
+.card__desc {
+  margin-top: 6rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+  line-height: 1.5;
+}
+
+/* 深色"招牌"卡片：用于推荐/专题，视觉上跳出来 */
+.card--ink .card__inner {
+  background: var(--c-ink-card);
+  box-shadow: none;
+}
+
+.card--ink .card__name {
+  color: var(--c-panel);
+}
+
+.card--ink .card__desc {
+  color: var(--c-on-ink-sub);
+}
+
+/* ============================ 白色卡片容器（列表页用：发现页等） ============================ */
+/* 与首页的 .card 同一套视觉：大圆角 + 极轻投影，靠浅灰底分层 */
+.module {
+  background: var(--c-panel);
+  border-radius: var(--radius-lg);
+  padding: 4rpx 28rpx 8rpx;
+  margin-bottom: 24rpx;
+  box-shadow: var(--shadow-card);
+}
+
+.module__title {
+  padding: 24rpx 0 10rpx;
+  font-size: var(--fs-sub);
+  color: var(--c-faint);
+}
+
+/* ============================ 分段选择器（多选一：模式 / 格式） ============================ */
+/* 共享件：各工具页原本各复制一份，新页面统一用这一份 */
+/* 结构：.fmts > .fmt（.fmt__label + .fmt__desc + .fmt__bar），选中时底部一条品牌红 */
+.fmts {
+  display: flex;
+}
+
+.fmt {
+  flex: 1;
+  margin-right: 16rpx;
+  text-align: center;
+}
+
+.fmt:last-child {
+  margin-right: 0;
+}
+
+.fmt__label {
+  display: block;
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--c-etch);
+}
+
+.fmt__desc {
+  display: block;
+  min-height: 56rpx;
+  margin-top: 6rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+  line-height: 1.4;
+}
+
+.fmt__bar {
+  margin-top: 12rpx;
+  height: 4rpx;
+  background: transparent;
+}
+
+.fmt.is-on .fmt__label {
+  color: var(--c-ink);
+}
+
+.fmt.is-on .fmt__bar {
+  background: var(--c-signal);
+}
+
+/* 表单里的字段块（标签 + 控件 + 说明） */
+.field {
+  margin-top: 28rpx;
+}
+
+.field__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.field__k {
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+}
+
+.field__v {
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.field__tip {
+  display: block;
+  margin-top: 12rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+  line-height: 1.5;
+}
+
+/* ============================ 图标块（工具专属色） ============================ */
+/* 一个圆角方块 + 一个掩膜图标：底色取 --t-*-wash，字形取 --t-*-ink */
+.tile {
+  flex: none;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: var(--radius-tile);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tile-wash, var(--c-panel-sub));
+}
+
+.tile .icon {
+  --icon-color: var(--tile-ink, var(--c-etch));
+}
+
+.tile--lg {
+  width: 112rpx;
+  height: 112rpx;
+}
+
+.tile--teal {
+  --tile-wash: var(--t-teal-wash);
+  --tile-ink: var(--t-teal-ink);
+}
+
+.tile--blue {
+  --tile-wash: var(--t-blue-wash);
+  --tile-ink: var(--t-blue-ink);
+}
+
+.tile--indigo {
+  --tile-wash: var(--t-indigo-wash);
+  --tile-ink: var(--t-indigo-ink);
+}
+
+.tile--violet {
+  --tile-wash: var(--t-violet-wash);
+  --tile-ink: var(--t-violet-ink);
+}
+
+.tile--rose {
+  --tile-wash: var(--t-rose-wash);
+  --tile-ink: var(--t-rose-ink);
+}
+
+.tile--orange {
+  --tile-wash: var(--t-orange-wash);
+  --tile-ink: var(--t-orange-ink);
+}
+
+.tile--amber {
+  --tile-wash: var(--t-amber-wash);
+  --tile-ink: var(--t-amber-ink);
+}
+
+.tile--lime {
+  --tile-wash: var(--t-lime-wash);
+  --tile-ink: var(--t-lime-ink);
+}
+
+.tile--slate {
+  --tile-wash: var(--t-slate-wash);
+  --tile-ink: var(--t-slate-ink);
+}
+
+.tile--cyan {
+  --tile-wash: var(--t-cyan-wash);
+  --tile-ink: var(--t-cyan-ink);
+}
+
+.tile--pink {
+  --tile-wash: var(--t-pink-wash);
+  --tile-ink: var(--t-pink-ink);
+}
+
+.tile--mint {
+  --tile-wash: var(--t-mint-wash);
+  --tile-ink: var(--t-mint-ink);
+}
+
+/* 主按钮里的图标：与文字保持一个呼吸位 */
+.btn-icon {
+  margin-right: 12rpx;
+}
+
+/* ============================ 状态 ============================ */
+.empty {
+  padding: 80rpx 0;
+  text-align: center;
+  color: var(--c-faint);
+  font-size: var(--fs-sub);
+}

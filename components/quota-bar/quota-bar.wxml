@@ -1,0 +1,40 @@
+<!--
+  次数读数行（公共组件）
+  ==========================================================================
+  当前策略是「全部免费、不限次数」（config.quota.enforce = false），
+  这种情况下**整行不渲染** —— 用户不需要看到"不限次数/全部免费"这类提示，
+  工具页越干净越好。
+
+  次数限制恢复时（把 quota.enforce 打开），这一行会自动重新出现，
+  页面上的 <quota-bar> 标签不需要动。
+  ==========================================================================
+-->
+<view
+  wx:if="{{!unlimited}}"
+  class="quota {{exhausted ? 'is-empty' : ''}}"
+  hover-class="{{exhausted ? 'quota--hover' : 'none'}}"
+  bindtap="onTapBar"
+>
+  <view class="quota__lead">
+    <view class="quota__label">
+      <view class="icon icon-ticket icon--sm icon--faint"></view>
+      <text>今日剩余</text>
+    </view>
+    <view class="quota__value">
+      <text class="readout">{{pending ? '--' : remaining}}</text>
+      <text class="unit">次</text>
+    </view>
+  </view>
+
+  <view class="quota__cells">
+    <view class="quota__cell">
+      <text class="quota__cell-k">免费</text>
+      <text class="quota__cell-v readout">{{pending ? '--' : free}}</text>
+    </view>
+    <view class="quota__cell">
+      <text class="quota__cell-k">奖励</text>
+      <text class="quota__cell-v readout">{{pending ? '--' : bonus}}</text>
+    </view>
+    <view wx:if="{{exhausted}}" class="quota__cta">去补充</view>
+  </view>
+</view>

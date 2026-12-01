@@ -1,0 +1,74 @@
+/**image-color.wxss —— 图片取色器（单工具业务样式） */
+@import "../../../assets/tool-common.wxss";
+
+/* ============================ 取色画布 ============================ */
+.color-canvas-wrap {
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--c-panel-sub);
+}
+
+.color-canvas {
+  display: block;
+  width: 100%;
+  height: 460rpx;
+}
+
+/* ============================ 当前颜色 ============================ */
+.picked {
+  display: flex;
+  align-items: center;
+}
+
+.picked__swatch {
+  flex: none;
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: var(--radius);
+  border: 1rpx solid var(--c-rule);
+}
+
+.picked__meta {
+  flex: 1;
+  min-width: 0;
+  margin-left: 24rpx;
+}
+
+.picked__hex {
+  font-size: 44rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  color: var(--c-ink);
+}
+
+.picked__line {
+  margin-top: 8rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+/* ============================ 配色板 ============================ */
+.palette {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -8rpx;
+}
+
+.palette__item {
+  width: 33.333%;
+  padding: 8rpx;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.palette__swatch {
+  height: 96rpx;
+  border-radius: var(--radius-s);
+  border: 1rpx solid var(--c-rule);
+}
+
+.palette__hex {
+  margin-top: 8rpx;
+  font-size: var(--fs-note);
+  color: var(--c-etch);
+}

@@ -1,0 +1,40 @@
+<!-- 去水印：未上线的诚实占位页 -->
+<navigation-bar title="图片去水印" back="{{false}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <view class="module">
+      <view class="hero">
+        <view class="gi gi--xl gi-eraser"></view>
+        <view class="hero__title">图片去水印</view>
+        <view class="hero__desc">这个功能需要云端图像修复能力，正在开发中。</view>
+        <text class="tag tag--mute">开发中</text>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <view class="icon icon-sparkle icon--sm icon--image panel-head__icon"></view>
+        <text class="panel-head__title">上线后可以做什么</text>
+      </view>
+      <view class="tip-list">
+        <view class="tip-item">框选水印区域，自动识别并抹除，尽量保留原图纹理。</view>
+        <view class="tip-item">纯色背景、规则水印（时间戳、平台角标）效果最好。</view>
+        <view class="tip-item">处理结果只在本机保存，不会上传服务器留档。</view>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <view class="icon icon-info icon--sm icon--etch panel-head__icon"></view>
+        <text class="panel-head__title">现在可以用什么</text>
+      </view>
+      <view class="tip-list">
+        <view class="tip-item">格式转换：JPG / PNG / WEBP 互转，支持画质调节。</view>
+        <view class="tip-item">图片压缩：智能压缩、指定画质、压到目标体积。</view>
+      </view>
+    </view>
+
+    <button class="btn-primary btn-block" bindtap="onGoHome">去工具箱</button>
+  </view>
+</scroll-view>

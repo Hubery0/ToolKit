@@ -1,0 +1,30 @@
+<!-- 清单：全部功能（本机处理，不需要服务器） -->
+<navigation-bar title="清单" back="{{true}}"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="page-body">
+    <view class="module">
+      <view class="module__title">全部功能（{{onlineTools.length}} 个）</view>
+      <view
+        wx:for="{{onlineTools}}"
+        wx:key="id"
+        class="row"
+        hover-class="row--hover"
+        data-id="{{item.id}}"
+        bindtap="onToolTap"
+      >
+        <view class="tile tile--{{item.tintKey}}">
+          <view class="icon icon-{{item.icon}} icon--lg"></view>
+        </view>
+        <view class="row__body">
+          <view class="row__title">{{item.name}}</view>
+          <view class="row__desc">{{item.desc}}</view>
+        </view>
+        <text class="row__arrow">›</text>
+      </view>
+    </view>
+
+    <button class="btn-primary btn-block" bindtap="onGoTools">去工具箱用起来</button>
+    <button class="btn-quiet btn-block settings-btn" bindtap="onGoSettings">设置与使用说明</button>
+  </view>
+</scroll-view>

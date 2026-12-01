@@ -1,0 +1,15 @@
+/**计算器页面骨架：输入项与结果读数的样式在公共组件 components/calc-form 与 app.wxss 里**/
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+}
+
+.page-body {
+  padding: 20rpx 24rpx calc(60rpx + env(safe-area-inset-bottom));
+}

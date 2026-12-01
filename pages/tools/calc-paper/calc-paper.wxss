@@ -1,0 +1,2 @@
+/**计算器页面骨架：样式在 components/calc-form 与 app.wxss */
+@import "../../../assets/calc-page.wxss";

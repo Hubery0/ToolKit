@@ -1,0 +1,177 @@
+/**image-resize.wxss —— 图片尺寸调整
+ * 通用件（.panel / .fmts / .fmt / .field / .specs / .note / .btn-* 等）都在 app.wxss，
+ * 这里只放本页独有的部分：预设尺寸网格、读数条、单位切换、数字输入框。
+ **/
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+}
+
+.page-body {
+  padding: 20rpx 24rpx calc(60rpx + env(safe-area-inset-bottom));
+}
+
+/* ============================ 预设尺寸（2 列，每项带毫米与像素） ============================ */
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 4rpx -8rpx 0;
+}
+
+.preset {
+  box-sizing: border-box;
+  /* 用 calc 扣掉左右 margin：否则 50% + 16rpx 超过一整行，两个元素会被迫换行成一行一个 */
+  width: calc(50% - 16rpx);
+  padding: 18rpx 20rpx;
+  margin: 0 8rpx 16rpx;
+  background: var(--c-panel-sub);
+  border-radius: var(--radius);
+}
+
+.preset__label {
+  display: block;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--c-ink);
+}
+
+.preset__mm {
+  display: block;
+  margin-top: 6rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+.preset__px {
+  display: block;
+  margin-top: 2rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+/* 选中：品牌红洗底 + 红字（与首页分类标签同一套选中语言） */
+.preset.is-on {
+  background: var(--c-signal-wash);
+}
+
+.preset.is-on .preset__label,
+.preset.is-on .preset__mm,
+.preset.is-on .preset__px {
+  color: var(--c-signal-ink);
+}
+
+/* ============================ 目标尺寸读数条（刻线分隔，不用卡片） ============================ */
+.readout-strip {
+  display: flex;
+  margin-top: 22rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--c-rule);
+}
+
+.readout-strip__item {
+  flex: 1;
+  min-width: 0;
+}
+
+.readout-strip__item:last-child {
+  padding-left: 24rpx;
+  border-left: 1rpx solid var(--c-rule);
+}
+
+.readout-strip__k {
+  display: block;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
+
+.readout-strip__v {
+  display: block;
+  margin-top: 4rpx;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--c-ink);
+}
+
+/* ============================ 单位切换（像素 / 毫米） ============================ */
+.units {
+  display: flex;
+  padding: 4rpx;
+  background: var(--c-panel-sub);
+  border-radius: var(--radius-pill);
+}
+
+.unit {
+  padding: 6rpx 24rpx;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sub);
+  color: var(--c-etch);
+}
+
+.unit.is-on {
+  background: var(--c-panel);
+  color: var(--c-signal-ink);
+  font-weight: 600;
+}
+
+/* ============================ 数字输入行 ============================ */
+.num-row {
+  display: flex;
+  align-items: center;
+  margin-top: 16rpx;
+}
+
+.num-input {
+  flex: 1;
+  min-width: 0;
+  height: 80rpx;
+  padding: 0 20rpx;
+  background: var(--c-panel-sub);
+  border-radius: var(--radius);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  text-align: center;
+  color: var(--c-ink);
+}
+
+.num-x {
+  padding: 0 18rpx;
+  font-size: var(--fs-sub);
+  color: var(--c-faint);
+}
+
+.num-unit {
+  padding-left: 16rpx;
+  font-size: var(--fs-sub);
+  color: var(--c-faint);
+}
+
+/* ============================ 进度条 ============================ */
+.progress {
+  height: 8rpx;
+  margin-bottom: 24rpx;
+  background: var(--c-panel-sub);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.progress__bar {
+  height: 100%;
+  background: var(--c-signal);
+  border-radius: var(--radius-pill);
+  transition: width 0.18s linear;
+}
+
+/* ============================ 离屏画布 ============================ */
+.offscreen-canvas {
+  position: fixed;
+  left: -9999rpx;
+  top: -9999rpx;
+  width: 300px;
+  height: 300px;
+}

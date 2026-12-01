@@ -1,0 +1,118 @@
+/**text-toolkit.wxss —— 文本工具箱 */
+@import "../../../assets/tool-common.wxss";
+
+.tabs {
+  margin-top: 4rpx;
+}
+
+.seg--mini {
+  margin-top: 16rpx;
+}
+
+.ta {
+  width: 100%;
+  height: 260rpx;
+  box-sizing: border-box;
+  padding: 20rpx;
+  border: 1rpx solid var(--c-rule-strong);
+  border-radius: 8rpx;
+  background: var(--c-panel);
+  font-size: var(--fs-sub);
+  line-height: 1.6;
+  color: var(--c-ink);
+}
+
+.ta--tall {
+  height: 360rpx;
+}
+
+.ta__ph {
+  color: var(--c-faint);
+}
+
+.line-input {
+  height: 80rpx;
+  padding: 0 20rpx;
+  border: 1rpx solid var(--c-rule-strong);
+  border-radius: 8rpx;
+  font-size: var(--fs-body);
+  color: var(--c-ink);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 18rpx;
+}
+
+.toolbar .btn-mini {
+  margin: 0 14rpx 12rpx 0;
+}
+
+.err {
+  margin-top: 14rpx;
+  font-size: var(--fs-note);
+  line-height: 1.5;
+  color: var(--c-signal-ink);
+}
+
+.result-box {
+  display: block;
+  margin-top: 10rpx;
+  padding: 20rpx;
+  background: var(--c-panel-sub);
+  border-radius: 8rpx;
+  font-size: var(--fs-note);
+  line-height: 1.6;
+  color: var(--c-ink);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.mono {
+  font-family: Menlo, Consolas, monospace;
+}
+
+.result-specs {
+  margin-top: 22rpx;
+}
+
+.copy {
+  font-size: var(--fs-sub);
+  color: var(--c-signal-ink);
+}
+
+.copy--block {
+  margin-top: 18rpx;
+  padding: 16rpx 0;
+  text-align: center;
+  border: 1rpx dashed var(--c-rule-strong);
+  border-radius: 8rpx;
+}
+
+.stat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 18rpx -8rpx 0;
+}
+
+.stat-cell {
+  width: 33.333%;
+  padding: 8rpx;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.stat-cell__v {
+  display: block;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.stat-cell__k {
+  display: block;
+  margin-top: 6rpx;
+  font-size: var(--fs-note);
+  color: var(--c-faint);
+}
